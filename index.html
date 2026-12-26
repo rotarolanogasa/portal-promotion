@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipo plataforma de promociones</title>
+<meta name="claude:search" content="Prototipo navegable de un portal web para gestionar promociones de SAP Business One: listado con filtros y margen ordenable, formulario de nueva promoción con escalas, bonificación y cálculo de margen, envío por lote a SAP, histórico de cambios y vista del PDF para vendedores. Parecido a un panel administrativo o ERP web.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f6,#04140d);--card:light-dark(#fff,#0b2219);--ink:light-dark(#111,#eaf3ee);--mu:light-dark(#5d6763,#9db1a7);--bd:light-dark(#dde2df,#1d3a2e);--ac:#00a86b;--acd:light-dark(#007a4e,#3fd29a);--acl:light-dark(#e3f6ee,#0f3326);--pk:light-dark(#ffd6e0,#4a1a26);--rd:light-dark(#a3122f,#ff9db2);--am:light-dark(#8a5a00,#ffd27a);--aml:light-dark(#fff1d1,#3a2a08);--side:#04140d;--dis:light-dark(#eef1ef,#12291f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#eaf3ee;padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+aside b{font-size:18px;font-weight:800;padding:0 10px}aside small{color:#9db1a7;padding:0 10px 18px}
+aside a{color:#c6d6ce;text-decoration:none;padding:11px 12px;border-radius:6px}
+aside a.on{background:#0f3326;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--ac)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.top span{color:var(--mu)}
+main{padding:24px;display:flex;flex-direction:column;gap:18px;max-width:1240px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800}
+.sub{color:var(--mu);margin:4px 0 0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.card h2{font-size:17px;margin:0}.card p{margin:0;color:var(--mu);font-size:13px}
+.btn{border:1px solid var(--bd);background:var(--card);border-radius:6px;padding:0 16px;min-height:42px;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#04140d;font-weight:600}
+.btn:disabled,.btn.pri:disabled{background:var(--dis);border-color:var(--bd);color:var(--mu);cursor:not-allowed}
+.hint{font-size:13px;color:var(--mu)}
+.btn.lnk{border:0;background:none;color:var(--acd);padding:0 4px;min-height:32px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu);font-weight:500}
+input,select{font-size:16px;min-height:42px;border:1px solid var(--bd);border-radius:6px;padding:0 10px;background:var(--card)}
+input[readonly]{background:var(--dis);color:var(--mu);pointer-events:none;user-select:none;border-style:dashed}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12.5px;color:var(--mu);font-weight:600;background:var(--dis);padding:10px;white-space:nowrap}
+td{padding:10px;border-top:1px solid var(--bd);white-space:nowrap}
+th.sort{cursor:pointer;color:var(--acd)}
+.tag{display:inline-block;border-radius:10px;padding:2px 9px;font-size:12.5px;font-weight:600;background:var(--acl);color:var(--acd)}
+.tag.neg,.tag.err{background:var(--pk);color:var(--rd)}.tag.warn{background:var(--aml);color:var(--am)}.tag.off{background:var(--dis);color:var(--mu)}
+.act{color:var(--acd);cursor:pointer;margin-right:10px;font-weight:500;background:none;border:0;padding:4px 0}
+.act.red{color:var(--rd)}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--bd)}
+.tab{border:0;background:none;padding:0 14px;min-height:44px;cursor:pointer;color:var(--mu);font-weight:500;white-space:nowrap;border-bottom:3px solid transparent}
+.tab span{font-size:12px;background:var(--dis);border-radius:9px;padding:1px 7px;margin-left:4px}
+.tab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ac)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--bd);border-radius:18px;padding:0 14px;min-height:38px;background:var(--card);cursor:pointer}
+.chip.on{background:var(--acl);border-color:var(--ac);color:var(--acd);font-weight:600}
+.esc{border:1px solid var(--bd);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.esc.neg{border-color:var(--rd)}
+.esc .row label{width:118px}
+.alert{background:var(--pk);color:var(--rd);border-radius:6px;padding:10px 14px;font-weight:500;font-size:14px}
+.info{background:var(--acl);color:var(--acd);border-radius:6px;padding:10px 14px;font-weight:500;font-size:14px}
+.formula{background:var(--dis);border-radius:6px;padding:12px 14px;font-size:13px;color:var(--mu)}
+.formula b{color:var(--ink)}
+.steps{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.st{display:flex;align-items:center;gap:8px;color:var(--mu)}
+.st i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--dis);font-style:normal;font-weight:700}
+.st.on{color:var(--ink);font-weight:600}.st.on i{background:var(--ac);color:#04140d}.st.ok i{background:var(--acd);color:#fff}
+.line{width:40px;height:2px;background:var(--bd)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{border-radius:8px;padding:16px;background:var(--acl);color:var(--acd)}.kpi.neg{background:var(--pk);color:var(--rd)}
+.kpi b{font-size:34px;display:block;line-height:1}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:340px}
+.toast.show{opacity:1}
+.pdf{background:#fff;color:#111;border:1px solid var(--bd);padding:26px;border-radius:4px}
+.pdf th{background:#1f3b5a;color:#fff}.pdf td{border-color:#ddd}
+.pdft td{vertical-align:middle}.pdft tr.grp td{border-top:2px solid #333}.pdft .marca{width:44px;padding:4px;border-right:1px solid #ccc;text-align:center}.pdft .marca span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;font-size:18px;letter-spacing:1px}.pdft .prodc{font-weight:700;font-size:12px;white-space:normal;max-width:110px;border-right:1px solid #ddd}
+.note{font-size:12.5px;color:var(--mu)}
+@media(max-width:800px){.app{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap;align-items:center}aside small{display:none}main{padding:16px}h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<b>Promociones SAP</b><small>Nogasa · Marketing</small>
+<a href="#listado" data-r="listado">Promociones</a>
+<a href="#nueva" data-r="nueva">Nueva promoción</a>
+<a href="#lote" data-r="lote">Envío por lote</a>
+<a href="#historico" data-r="historico">Histórico</a>
+<a href="#pdf" data-r="pdf">PDF vendedores</a>
+</aside>
+<div>
+<div class="top"><span id="crumb">Promociones</span><div class="row" style="align-items:center"><span class="tag">● Conectado a SAP B1</span><b>Usuario Marketing</b></div></div>
+<main id="view"></main>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n.toFixed(2);
+const pct=n=>(n*100).toFixed(1)+'%';
+// Datos de ejemplo. Precio lista y costo vienen de SAP (costo del mes vigente).
+const ART={'1001502':{d:'CAJ04 ATTOM S420 SAE 0W-20 DE 5L',uom:'CAJ04',pl:761.02,co:610.00,linea:'Lubricantes',marca:'ATTOM',prod:'ATTOM S400 0W20'},'1001413':{d:'CAJ04 ATTOM S400 SAE 5W-30 API SQ DE 4L',uom:'CAJ04',pl:340.00,co:255.00,linea:'Lubricantes',marca:'ATTOM',prod:'ATTOM S400 5W30'},'1400026':{d:'CAJ12 BRILLANTA',uom:'CAJ12',pl:45.90,co:38.10,linea:'Limpieza',marca:'BRILLANTA',prod:'BRILLANTA CAJ12'},'1500112':{d:'CAJ24 DETERGENTE',uom:'CAJ24',pl:62.00,co:49.50,linea:'Detergentes',marca:'DETERGENTE',prod:'DETERGENTE CAJ24'},'1400028':{d:'FRA BRILLANTA',uom:'FRA',pl:6.20,co:4.80,linea:'Limpieza',marca:'BRILLANTA',prod:'BRILLANTA FRA',regalo:1}};
+const TIPOS=[['PRGEN','Promoción general','GENERAL'],['PRESP','Promoción especial','ESPECIAL'],['PREXT','Promoción extraordinaria','EXTRAOR']];
+const tlab=c=>(TIPOS.find(t=>c.startsWith(t[0]))||TIPOS[0]);
+const ALM=['1 - Lima','2 - Arequipa','3 - Trujillo','4 - Chiclayo','5 - Piura','6 - Cusco'];
+function margen(art,e){const a=ART[art],g=e.bart?ART[e.bart]:null;
+ const venta=e.cant*a.pl*(1-e.dto/100)+(g?e.bcant*g.pl*(1-e.bdto/100):0);
+ const costo=(e.cant+(e.bmismo||0))*a.co+(g?e.bcant*g.co:0);
+ return {venta,costo,m:venta?(venta-costo)/venta:0,mc:venta?(venta*1.05-costo)/(venta*1.05):0};}
+let S={route:'listado',promos:[],hist:[],seq:107803,f:{q:'',suc:'',est:'',lin:''},sort:1,lote:{step:1,sel:[]},form:null};
+const P=(code,art,suc,cant,dto,bcant,bdto,est,d1,d2)=>({code,art,suc,cant,dto,bart:bcant?'1400028':'',bcant,bdto,est,d1,d2});
+function seed(){S.promos=[
+ P('PRGEN0107780','1001502','1 - Lima',10,11,0,0,'Activa','01/01/2027','31/01/2027'),
+ P('PRGEN0107781','1001502','1 - Lima',5,8,0,0,'Activa','01/01/2027','31/01/2027'),
+ P('PRGEN0107782','1001502','1 - Lima',1,2,0,0,'Activa','01/01/2027','31/01/2027'),
+ P('PRGEN0107783','1001413','1 - Lima',5,19,0,0,'Activa','01/01/2027','31/01/2027'),
+ P('PRGEN0107784','1001413','1 - Lima',1,15,0,0,'Activa','01/01/2027','31/01/2027'),
+ P('PRESP0107796','1400026','1 - Lima',1,5,1,75.5,'Activa','01/01/2027','31/01/2027'),
+ P('PRESP0107797','1400026','1 - Lima',5,7.5,2,75.5,'Activa','01/01/2027','31/01/2027'),
+ P('PRESP0107798','1400026','2 - Arequipa',1,5,1,75.5,'Activa','01/01/2027','31/01/2027'),
+ P('PREXT0002316','1500112','4 - Chiclayo',1,10,0,0,'Activa','01/01/2027','15/01/2027'),
+ P('PREXT0002315','1500112','4 - Chiclayo',1,8,0,0,'Inactiva','01/12/2026','31/12/2026'),
+ P('PRESP0107800','1400026','1 - Lima',1,5,1,75.5,'Pendiente de envío','01/02/2027','28/02/2027'),
+ P('PRESP0107801','1400026','1 - Lima',5,7.5,2,75.5,'Pendiente de envío','01/02/2027','28/02/2027'),
+ P('PRESP0107802','1400026','1 - Lima',10,15,3,100,'Pendiente de envío','01/02/2027','28/02/2027'),
+ P('PREXT0002317','1500112','2 - Arequipa',1,10,0,0,'Pendiente de envío','01/02/2027','15/02/2027')];
+ S.hist=[['18/12/2026 10:42','jperez','Modificó','PRESP0107796','Descuento','5.00','6.00'],['17/12/2026 16:05','mrojas','Envío por lote','PRESP0107797','—','—','45 registros'],['15/12/2026 09:18','jperez','Inactivó','PREXT0002315','Estado','Activa','Inactiva'],['12/12/2026 11:30','cflores','Creó','PRESP0107796','—','—','—']];}
+function newForm(){return {tipo:'PRGEN',art:'1400026',alm:['1 - Lima','2 - Arequipa'],d1:'2027-02-01',d2:'2027-02-28',esc:[{cant:1,dto:5,bart:'1400028',bcant:1,bdto:75.5},{cant:5,dto:7.5,bart:'1400028',bcant:2,bdto:75.5},{cant:10,dto:15,bart:'1400028',bcant:3,bdto:100}]};}
+const H=window.claude?.hot;
+function save(){}
+H?.snapshot?.(()=>S);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600);}
+const mtag=m=>`<span class="tag ${m<0?'neg':''}">${pct(m)}</span>`;
+const etag=e=>`<span class="tag ${e==='Inactiva'?'off':e.startsWith('Pend')?'warn':''}">${esc(e)}</span>`;
+const steps=(list,cur)=>`<div class="card"><div class="steps">${list.map((l,i)=>(i?'<span class="line"></span>':'')+`<span class="st ${i+1<cur?'ok':i+1===cur?'on':''}"><i>${i+1<cur?'✓':i+1}</i>${l}</span>`).join('')}</div></div>`;
+const V={
+listado(){const f=S.f;let rows=S.promos.map((p,i)=>({...p,i,m:margen(p.art,p).m})).filter(p=>(!f.q||(p.art+' '+ART[p.art].d+' '+p.code).toLowerCase().includes(f.q.toLowerCase()))&&(!f.suc||p.suc===f.suc)&&(!f.est||p.est===f.est)&&(!f.lin||ART[p.art].linea===f.lin)&&(!f.tip||p.code.startsWith(f.tip)));
+ rows.sort((a,b)=>S.sort*(a.m-b.m));const neg=rows.filter(r=>r.m<0).length;
+ return `<div class="head"><div><h1>Promociones</h1><p class="sub">Promoción general · margen calculado con el costo del mes vigente</p></div><div class="row"><button class="btn" data-a="xls">Exportar Excel</button><a class="btn" href="#pdf" style="display:inline-flex;align-items:center;text-decoration:none">Exportar PDF</a><a class="btn pri" href="#nueva" data-a="new" style="display:inline-flex;align-items:center;text-decoration:none">+ Nueva promoción</a></div></div>
+ <div class="card"><div class="row">
+ <label>Artículo o descripción<input id="fq" value="${esc(f.q)}" placeholder="Código o descripción"></label>
+ <label>Tipo<select id="ftip"><option value="">Todos</option>${TIPOS.map(t=>`<option value="${t[0]}" ${f.tip===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select></label>
+ <label>Línea<select id="flin"><option value="">Todas</option>${['Lubricantes','Limpieza','Detergentes'].map(a=>`<option ${f.lin===a?'selected':''}>${a}</option>`).join('')}</select></label>
+ <label>Estado<select id="fest"><option value="">Todos</option>${['Activa','Pendiente de envío','Inactiva'].map(a=>`<option ${f.est===a?'selected':''}>${a}</option>`).join('')}</select></label>
+ <button class="btn" data-a="clr">Limpiar</button></div></div>
+ <div class="tabs" role="tablist">${['',...ALM].map(a=>{const c=S.promos.filter(p=>!a||p.suc===a).length;return `<button role="tab" class="tab ${f.suc===a?'on':''}" aria-selected="${f.suc===a}" data-a="tab" data-v="${a}">${a||'Todas'} <span>${c}</span></button>`}).join('')}</div>
+ ${neg?`<div class="alert">${neg} promoción${neg>1?'es':''} con margen negativo en esta lista. Ordena por margen para revisarlas.</div>`:''}
+ <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th>Code</th><th>Tipo</th><th class="sort" data-a="sort">Margen ${S.sort>0?'↑':'↓'}</th><th>Cod. Artículo</th><th>Descripción</th><th>Escala</th><th>Dto. %</th><th>Almacén</th><th>Vigencia</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+ ${rows.map(p=>`<tr><td>${p.code}</td><td>${tlab(p.code)[1].replace('Promoción ','')}</td><td>${mtag(p.m)}</td><td>${p.art}</td><td>${ART[p.art].d}</td><td>${p.cant}</td><td>${money(p.dto)}</td><td>${p.suc}</td><td>${p.d1} – ${p.d2}</td><td>${etag(p.est)}</td><td><button class="act" data-a="ver" data-i="${p.i}">Ver</button>${p.est!=='Inactiva'?`<button class="act red" data-a="inac" data-i="${p.i}">Inactivar</button>`:`<button class="act" data-a="reac" data-i="${p.i}">Reactivar</button>`}</td></tr>`).join('')||'<tr><td colspan="11">Sin resultados</td></tr>'}
+ </tbody></table></div></div><p class="note">Datos de ejemplo. Las promociones no se eliminan: se inactivan.</p>`;},
+nueva(){const F=S.form||(S.form=newForm());const a=ART[F.art];
+ const ms=F.esc.map(e=>margen(F.art,e));const n=F.esc.length*F.alm.length;
+ return `<div class="head"><div><h1>Nueva promoción</h1><p class="sub">Elige uno o varios almacenes: las mismas escalas se crean para cada uno</p></div><div class="row"><a class="btn" href="#listado" style="display:inline-flex;align-items:center;text-decoration:none">Cancelar</a><button class="btn pri" data-a="guardar">Guardar en portal</button></div></div>
+ <div class="card"><h2>1. Datos generales</h2><p>Cada escala genera su propio Code (Tipo + correlativo) al guardar</p>
+ <div class="row"><label style="width:240px">Tipo de promoción<select id="ntipo">${TIPOS.map(t=>`<option value="${t[0]}" ${F.tipo===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select></label>
+ <label style="flex:1 1 260px">Artículo<select id="nart">${Object.keys(ART).filter(k=>!ART[k].regalo).map(k=>`<option value="${k}" ${F.art===k?'selected':''}>${k} · ${ART[k].d}</option>`).join('')}</select></label>
+ <label style="width:120px">UoM<input readonly tabindex="-1" aria-readonly="true" value="${a.uom}"></label>
+ <label style="width:170px">Precio lista SAP (ref.)<input readonly tabindex="-1" aria-readonly="true" value="${money(a.pl)}"></label>
+</div>
+ <div class="row"><label>Válido desde<input type="date" id="nd1" value="${F.d1}"></label><label>Válido hasta<input type="date" id="nd2" value="${F.d2}"></label></div>
+ <div><div style="font-size:13px;color:var(--mu);font-weight:500;margin-bottom:6px">Almacenes / sucursales</div><div class="chips"><button class="chip ${F.alm.length===ALM.length?'on':''}" data-a="almall" aria-pressed="${F.alm.length===ALM.length}">Todas</button>${ALM.map(x=>`<button class="chip ${F.alm.includes(x)?'on':''}" data-a="alm" data-v="${x}" aria-pressed="${F.alm.includes(x)}">${x}</button>`).join('')}</div></div></div>
+ <div class="card"><div class="head"><div><h2>2. Escalas y bonificación</h2><p>Cada escala tiene su propio descuento y su propio regalo</p></div><button class="btn lnk" data-a="addesc">+ Agregar escala</button></div>
+ ${F.esc.map((e,i)=>{const m=ms[i];return `<div class="esc ${m.m<0?'neg':''}"><div class="row"><b style="width:70px;padding-bottom:10px">Escala ${i+1}</b>
+ <label>Code<input readonly tabindex="-1" aria-readonly="true" value="${F.tipo}${String(S.seq+1+i).padStart(7,'0')}"></label>
+ <label>Cantidad mín.<input type="number" min="1" data-e="${i}" data-k="cant" value="${e.cant}"></label>
+ <label>Descuento %<input type="number" step="0.5" data-e="${i}" data-k="dto" value="${e.dto}"></label>
+ <label>Precio final (ref.)<input readonly tabindex="-1" aria-readonly="true" value="${money(a.pl*(1-e.dto/100))}"></label>
+ ${F.esc.length>1?`<button class="btn lnk" style="color:var(--rd)" data-a="delesc" data-i="${i}">Quitar</button>`:''}</div>
+ ${m.m<0?`<div class="alert">Esta escala deja margen negativo. Puedes guardar, pero quedará marcado para revisión antes de enviar a SAP.</div>`:''}
+ <div class="row"><span style="font-size:13px;color:var(--mu);font-weight:600;padding-bottom:10px;width:70px">Regalo</span>
+ <label style="width:220px">Artículo<select data-e="${i}" data-k="bart"><option value="">Sin regalo</option><option value="1400028" ${e.bart?'selected':''}>1400028 · FRA BRILLANTA</option></select></label>
+ <label>Cantidad<input type="number" min="0" data-e="${i}" data-k="bcant" value="${e.bcant}"></label>
+ <label>Descuento %<input type="number" step="0.5" data-e="${i}" data-k="bdto" value="${e.bdto}"></label>
+</div></div>`}).join('')}
+ <div class="info">Al guardar se crearán ${n} promociones en el portal (${F.esc.length} escalas × ${F.alm.length} almacenes), cada una con su propio Code. Quedan pendientes de envío a SAP.</div></div>
+ <p class="note">Prueba subir el descuento de una escala: si el margen queda negativo aparece una alerta.</p>`;},
+lote(){const L=S.lote;const pend=S.promos.map((p,i)=>({...p,i,m:margen(p.art,p).m})).filter(p=>p.est==='Pendiente de envío');
+ const st=steps(['Preparar lote','Validar lote','Enviar a SAP'],L.step);
+ if(L.step===1)return `<div class="head"><div><h1>Envío por lote</h1><p class="sub">Selecciona las promociones del portal que quieres enviar a SAP · Paso 1 de 3</p></div></div>${st}
+ <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th><input type="checkbox" data-a="selall" aria-label="Seleccionar todas" ${pend.length&&pend.every(p=>L.sel.includes(p.code))?'checked':''} style="min-height:auto"></th><th>Code</th><th>Almacén</th><th>Artículo</th><th>Escala</th><th>Dto. %</th><th>Margen</th><th>Vigencia</th></tr></thead><tbody>
+ ${pend.map(p=>`<tr><td><input type="checkbox" data-a="sel" data-v="${p.code}" ${L.sel.includes(p.code)?'checked':''} aria-label="Seleccionar ${p.code}" style="min-height:auto"></td><td>${p.code}</td><td>${p.suc}</td><td>${ART[p.art].d}</td><td>${p.cant}</td><td>${money(p.dto)}</td><td>${mtag(p.m)}</td><td>${p.d1} – ${p.d2}</td></tr>`).join('')||'<tr><td colspan="8">No hay promociones pendientes. Crea una en Nueva promoción.</td></tr>'}
+ </tbody></table></div></div><div class="head"><b>${L.sel.length} seleccionadas</b><div class="row" style="align-items:center">${L.sel.length?'':'<span class="hint">Marca al menos una promoción para validar el lote</span>'}<button class="btn pri" data-a="l2" ${L.sel.length?'':'disabled'} title="${L.sel.length?'':'Marca al menos una promoción'}">Validar lote →</button></div></div>`;
+ const sel=pend.filter(p=>L.sel.includes(p.code)).map(p=>({...p,err:p.suc==='2 - Arequipa'&&p.art==='1500112'?'Artículo no habilitado en este almacén':''}));
+ const ok=sel.filter(p=>!p.err),neg=sel.filter(p=>p.m<0);
+ if(L.step===2)return `<div class="head"><div><h1>Envío por lote</h1><p class="sub">El portal revisa cada promoción contra SAP y su margen · Paso 2 de 3</p></div></div>${st}
+ <div class="card"><div class="row"><span class="tag">${ok.length} listas</span>${sel.length-ok.length?`<span class="tag err">${sel.length-ok.length} con error</span>`:''}${neg.length?`<span class="tag neg">${neg.length} margen negativo</span>`:''}</div>
+ <div class="scroll"><table><thead><tr><th>Code</th><th>Almacén</th><th>Artículo</th><th>Escala</th><th>Margen</th><th>Validación</th></tr></thead><tbody>
+ ${sel.map(p=>`<tr><td>${p.code}</td><td>${p.suc}</td><td>${ART[p.art].d}</td><td>${p.cant}</td><td>${mtag(p.m)}</td><td>${p.err?`<span class="tag err">Error: ${p.err}</span>`:p.m<0?'<span class="tag warn">Alerta: margen negativo, revisar</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}
+ </tbody></table></div><p>El margen negativo solo alerta, no bloquea. Las promociones con error se quedan en el portal como pendientes.</p></div>
+ <div class="head"><button class="btn" data-a="l1">← Atrás</button><button class="btn pri" data-a="l3" ${ok.length?'':'disabled'}>Enviar ${ok.length} a SAP →</button></div>`;
+ return `<div class="head"><div><h1>Envío por lote</h1><p class="sub">Resultado del envío a SAP · Paso 3 de 3</p></div></div>${st}
+ <div class="kpis"><div class="kpi"><b>${L.sent||0}</b>creadas en SAP</div><div class="kpi neg"><b>${L.failed||0}</b>pendientes por corregir</div></div>
+ <div class="head"><button class="btn" data-a="l0">Nuevo lote</button><a class="btn pri" href="#listado" style="display:inline-flex;align-items:center;text-decoration:none">Ver en listado</a></div>`;},
+historico(){return `<div class="head"><div><h1>Histórico de cambios</h1><p class="sub">Quién creó, modificó, envió o inactivó cada promoción</p></div><a class="btn" href="#pdf" style="display:inline-flex;align-items:center;text-decoration:none">Exportar PDF</a></div>
+ <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Code</th><th>Campo</th><th>Antes</th><th>Después</th></tr></thead><tbody>
+ ${S.hist.map(h=>`<tr>${h.map((c,i)=>`<td>${i===2?`<span class="tag ${c==='Inactivó'?'err':c.startsWith('Env')?'warn':''}">${esc(c)}</span>`:esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;},
+pdf(){const marcas=[...new Set(Object.values(ART).filter(a=>!a.regalo).map(a=>a.marca))].sort();const fm=S.pdfm||'',fs=S.pdfs||'1 - Lima';
+ const rows=S.promos.filter(p=>p.est!=='Inactiva'&&p.suc===fs&&(!fm||ART[p.art].marca===fm)).sort((a,b)=>ART[a.art].marca.localeCompare(ART[b.art].marca)||ART[a.art].prod.localeCompare(ART[b.art].prod)||b.cant-a.cant);
+ const span=(i,k)=>{const v=ART[rows[i].art][k];if(i&&ART[rows[i-1].art][k]===v)return 0;let n=1;while(i+n<rows.length&&ART[rows[i+n].art][k]===v)n++;return n;};
+ return `<div class="head"><div><h1>PDF para vendedores</h1><p class="sub">Agrupado por marca y producto, como el formato original. No muestra costo ni margen.</p></div><div class="row"><label>Sucursal<select id="pdfs">${ALM.map(a=>`<option ${fs===a?'selected':''}>${a}</option>`).join('')}</select></label><label>Marca<select id="pdfm"><option value="">Todas las marcas</option>${marcas.map(m=>`<option ${fm===m?'selected':''}>${m}</option>`).join('')}</select></label><a class="btn" href="#listado" style="display:inline-flex;align-items:center;text-decoration:none">← Volver</a><button class="btn pri" data-a="dlpdf">Descargar PDF</button></div></div>
+ <div class="pdf"><div class="head" style="margin-bottom:14px"><div><b style="font-size:20px">PROMOCIONES - ${fs.split(' - ')[1].toUpperCase()}</b><div class="note">Vigente desde: 01-Ene</div></div><span class="note">Código de formato · Versión</span></div>
+ <div class="scroll"><table class="pdft"><thead><tr><th>Tipo prod</th><th>Producto</th><th>Promo</th><th>Cod SAP</th><th>Paq</th><th>Producto de la promoción</th><th>Precio lista</th><th>Promoción</th><th>Contado c/IGV</th><th>Crédito c/IGV</th></tr></thead><tbody>
+ ${rows.map((p,i)=>{const a=ART[p.art],c=a.pl*(1-p.dto/100)*1.18,sm=span(i,'marca'),sp=span(i,'prod');return `<tr class="${sm?'grp':''}">${sm?`<td rowspan="${sm}" class="marca"><span>${a.marca}</span></td>`:''}${sp?`<td rowspan="${sp}" class="prodc">${a.prod}</td>`:''}<td>${tlab(p.code)[2]}</td><td>${p.art}</td><td>${p.cant}</td><td>${a.d}</td><td>${(a.pl*1.18).toFixed(1)}</td><td>+ ${p.dto.toFixed(1)}% DESC${p.bcant?` + ${p.bcant} ${ART[p.bart].d}`:''}</td><td><b>${c.toFixed(1)}</b></td><td><b>${(c*1.05).toFixed(1)}</b></td></tr>`}).join('')||'<tr><td colspan="10">Sin promociones activas</td></tr>'}
+ </tbody></table></div><p class="note" style="margin-top:12px">La marca y el producto se toman del maestro de artículos de SAP. Crédito = contado × 1.05. Datos de ejemplo.</p></div>`;}
+};
+const CR={listado:'Promociones  /  Listado',nueva:'Promociones  /  Nueva promoción',lote:'Envío por lote',historico:'Histórico',pdf:'Exportar  /  PDF vendedores'};
+function render(){const r=V[location.hash.slice(1)]?location.hash.slice(1):'listado';S.route=r;$('#view').innerHTML=V[r]();$('#crumb').textContent=CR[r];
+ document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));}
+function fmtD(s){const [y,m,d]=s.split('-');return `${d}/${m}/${y}`;}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,i=+t.dataset.i,F=S.form;
+ if(a==='sort'){S.sort*=-1;render();}
+ else if(a==='tab'){S.f.suc=t.dataset.v;render();}
+ else if(a==='clr'){S.f={q:'',suc:'',est:'',lin:'',tip:''};render();}
+ else if(a==='inac'){const p=S.promos[i];p.est='Inactiva';S.hist.unshift([new Date().toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'}),'Usuario Marketing','Inactivó',p.code,'Estado','Activa','Inactiva']);toast(p.code+' inactivada');render();}
+ else if(a==='reac'){S.promos[i].est='Activa';toast(S.promos[i].code+' reactivada');render();}
+ else if(a==='ver'){const p=S.promos[i],m=margen(p.art,p);toast(`${p.code}: ${ART[p.art].d}, escala ${p.cant}, ${money(p.dto)}% de descuento`);}
+ else if(a==='xls'||a==='dlpdf'){toast('En el portal real aquí se descarga el archivo.');}
+ else if(a==='new'){S.form=newForm();}
+ else if(a==='alm'){const v=t.dataset.v;F.alm=F.alm.includes(v)?F.alm.filter(x=>x!==v):[...F.alm,v];render();}
+ else if(a==='almall'){F.alm=F.alm.length===ALM.length?[]:[...ALM];render();}
+ else if(a==='addesc'){const l=F.esc[F.esc.length-1];F.esc.push({cant:l.cant*2,dto:l.dto+2.5,bart:'1400028',bcant:l.bcant+1,bdto:l.bdto});render();}
+ else if(a==='delesc'){F.esc.splice(i,1);render();}
+ else if(a==='guardar'){if(!F.alm.length){toast('Elige al menos un almacén.');return;}
+  F.alm.forEach(al=>F.esc.forEach(e=>{S.seq++;S.promos.push({code:F.tipo+String(S.seq).padStart(7,'0'),art:F.art,suc:al,cant:e.cant,dto:e.dto,bart:e.bart,bcant:e.bart?e.bcant:0,bdto:e.bdto,est:'Pendiente de envío',d1:fmtD(F.d1),d2:fmtD(F.d2)});}));
+  const n=F.alm.length*F.esc.length;S.hist.unshift([new Date().toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'}),'Usuario Marketing','Creó',F.tipo+String(S.seq).padStart(7,'0'),'—','—',n+' promociones']);S.form=null;S.f.est='Pendiente de envío';toast(n+' promociones guardadas, pendientes de envío');location.hash='listado';}
+ else if(a==='sel'){const v=t.dataset.v;S.lote.sel=t.checked?[...S.lote.sel,v]:S.lote.sel.filter(x=>x!==v);render();}
+ else if(a==='selall'){S.lote.sel=t.checked?S.promos.filter(p=>p.est==='Pendiente de envío').map(p=>p.code):[];render();}
+ else if(a==='l1'){S.lote.step=1;render();}else if(a==='l2'){S.lote.step=2;render();}
+ else if(a==='l3'){let s=0,f=0;S.promos.forEach(p=>{if(!S.lote.sel.includes(p.code))return;if(p.suc==='2 - Arequipa'&&p.art==='1500112'){f++;return;}p.est='Activa';s++;});
+  S.hist.unshift([new Date().toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'}),'Usuario Marketing','Envío por lote','—','—','—',s+' registros']);S.lote={step:3,sel:[],sent:s,failed:f};render();}
+ else if(a==='l0'){S.lote={step:1,sel:[]};render();}
+});
+document.addEventListener('input',ev=>{const t=ev.target,F=S.form;
+ if(t.id==='fq'){S.f.q=t.value;const p=t.selectionStart;render();const n=$('#fq');n.focus();n.setSelectionRange(p,p);return;}
+ if(t.dataset.e!==undefined){const e=F.esc[+t.dataset.e],k=t.dataset.k;e[k]=k==='bart'?t.value:(parseFloat(t.value)||0);
+  const id=t.dataset.e+k,p=t.selectionStart;render();const n=document.querySelector(`[data-e="${t.dataset.e}"][data-k="${k}"]`);if(n){n.focus();try{if(p!=null)n.setSelectionRange(p,p)}catch(x){}}}
+});
+document.addEventListener('change',ev=>{const t=ev.target,F=S.form;
+ if(t.id==='fsuc'){S.f.suc=t.value;render();}else if(t.id==='fest'){S.f.est=t.value;render();}else if(t.id==='flin'){S.f.lin=t.value;render();}else if(t.id==='ftip'){S.f.tip=t.value;render();}
+ else if(t.id==='pdfm'){S.pdfm=t.value;render();}else if(t.id==='pdfs'){S.pdfs=t.value;render();}else if(t.id==='ntipo'){F.tipo=t.value;render();}else if(t.id==='nart'){F.art=t.value;render();}
+ else if(t.id==='nd1'){F.d1=t.value;}else if(t.id==='nd2'){F.d2=t.value;}
+});
+addEventListener('hashchange',render);
+function start(d){if(d&&d.promos&&d.promos.length)S=d;else seed();render();}
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>
