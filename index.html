@@ -141,7 +141,7 @@ let S;
 function seed(){
  const P=(code,aplica,art,suc,uoms,cant,dto,bon,pp,est,d1,d2,cia)=>({code,aplica,art,suc,uoms,cant,dto,bon,pp,est,d1,d2,cia:cia||CIAS[0]});
  const PAN=n=>[{art:'9000001',cant:n,dto:100}],FRA=(n,d)=>[{art:'1400028',cant:n,dto:d}];
- S={v:7,gtab:'cat',gsel:0,
+ S={v:8,gtab:'cat',gsel:0,
  cat:[{c:'1',n:'SINTETICOS PCMO',uso:'Y',on:true,items:[['1001502','CAJ04 ATTOM S420 SAE 0W-20 DE 5L'],['1001413','CAJ04 ATTOM S400 SAE 5W-30 API SQ DE 4L']]},{c:'2',n:'SINTETICOS MCO',uso:'N',on:true,items:[['1001390','CAJ06 RAYVON 4T J8000 SAE 10W-40 DE 1L'],['1001388','CAJ06 RAYVON 4T J8000 SAE 20W-50 DE 1L'],['1001373','CAJ06 RAYVON 4T J6000 SAE 15W-50 DE 1L'],['1001386','CAJ06 RAYVON 4T J6000 SAE 10W-40 DE 1L'],['1000367','CAJ12 ATTOM RAYVON 4T 15W50 API SN JASO MA2 DE 1 LT'],['1000622','CAJ12 SINTEK OIL RAYVON 4T SAE 10W40 JASO MA2 DE 1L'],['1000377','CAJ12 SINTEK OIL RAYVON 4T 15W50 API SM JASO MA2 DE 1 L'],['1000781','CAJ12 SINTEK OIL RAYVON 4T 20W50 DE 1 L'],['1001371','CAJ12 RAYVON 4T SCOOTER ST SAE 10W-40 DE 1L']]},{c:'3',n:'HCO BALDES',uso:'Y',on:true,items:[['1002001','BAL BLINDAX HD 15W40 DE 5 GL'],['1002002','CIL BLINDAX HD 15W40 DE 55 GL']]},{c:'4',n:'LIMPIEZA',uso:'N',on:true,items:[['1400026','CAJ12 BRILLANTA']]}],
  merch:[{c:'1',n:'01 PANETON X 01 BALDE',on:true,cp:1,cb:1,gal:0,cgal:'N',monto:0,cmon:'N',items:[['1000440','BAL FORZA VIS SAE 25W60 API CF-4 DE 5 GAL'],['1000404','BAL FORZA TURBO API CF-4 SAE 25W50 DE 5 GAL'],['1000452','BAL FORZA ADVANCED SAE 15W40 DE 5 DE GAL'],['1000649','BAL VOLTEK C300 SAE 5W40 API CK-4 DE 5 GAL'],['1001483','BAL FORZA DEFENDER 15W40 API CK-4 DE 5 GAL'],['1000470','BAL FORZA RAYGOLD SAE 15W40 API CK-4 DE 5 GAL'],['1000411','BAL FORZA PLUS SAE 15W40 DE 5 GAL']]},{c:'2',n:'01 PANETON X 10 GALONES',on:true,cp:10,cb:1,gal:10,cgal:'Y',monto:0,cmon:'N',items:[['1002002','CIL BLINDAX HD 15W40 DE 55 GL']]}],user:null,cia:CIAS[0],seq:107803,f:{q:'',suc:'',est:'',lin:'',tip:'',uom:'',vig:''},sort:1,lote:{step:1,sel:[]},form:null,pdf:{suc:'2',tip:'',marca:''},
  alm:[['1','ANCON'],['2','AREQUIPA'],['10','PTOMALDONADO'],['11','PUCALLPA'],['12','PUNO'],['13','TARAPOTO'],['14','TRUJILLO'],['15','IQUITOS'],['16','CAJAMARCA'],['17','JAEN'],['18','PROVCERCANAS'],['19','TACNA'],['20','HUANUCO'],['21','AYACUCHO'],['22','ROFALAB-DISTRIBUIDOR'],['23','CUENTAS CLAVE']].map(([c,n])=>({c,n,on:true})),
@@ -166,7 +166,8 @@ const almOn=()=>S.alm.filter(a=>a.on);
 const myPromos=()=>S.promos.map((p,i)=>({...p,i})).filter(p=>p.cia===S.cia);
 function newForm(){return {tipo:'PRGEN',aplica:'art',art:'1001502',lin:'1',uoms:['CAJ04'],alm:['2'],d1:'2027-02-01',d2:'2027-02-28',pp:true,
  esc:[{cant:1,dto:2,bon:[{art:'9000001',cant:3,dto:100}]},{cant:5,dto:8,bon:[{art:'9000001',cant:6,dto:100}]},{cant:10,dto:11,bon:[{art:'9000001',cant:9,dto:100}]}],
- auto:{art:'9000001',ini:3,salto:3,dto:100}};}
+ autos:[{art:'9000001',ini:3,salto:3,dto:100}]};}
+function applyAutos(F){F.esc.forEach((e,k)=>F.autos.forEach(u=>{const b={art:u.art,cant:u.ini+k*u.salto,dto:u.dto};const j=e.bon.findIndex(x=>x.art===u.art);if(j>=0)e.bon[j]=b;else e.bon.push(b);}));}
 const firstUom=F=>{if(F.aplica==='art')return ART[F.art].u[0];const k=itemsOf({aplica:'cat',art:F.lin})[0];return k?ART[k].u[0]:'UND';};
 const H=window.claude?.hot;
 H?.snapshot?.(()=>S);
@@ -191,14 +192,14 @@ listado(){const f=S.f;const all=myPromos();
  <button class="btn" data-a="clr">Limpiar</button></div></div>
  <div class="tabs" role="tablist">${['',...sucs].map(c=>{const n=all.filter(p=>!c||p.suc===c).length;return `<button role="tab" class="tab ${f.suc===c?'on':''}" aria-selected="${f.suc===c}" data-a="tab" data-v="${c}">${c?esc(almName(c)):'Todas'} <span>${n}</span></button>`}).join('')}</div>
  ${neg?`<div class="alert">${neg} promoción${neg>1?'es':''} con margen negativo a la fecha en esta lista.</div>`:''}
- <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th>Code</th><th>Tipo</th><th class="sort" data-a="sort">Margen a la fecha ${S.sort>0?'↑':'↓'}</th><th>Artículo / categoría</th><th>UoM</th><th>Escala</th><th>Dto. %</th><th>Almacén</th><th>Vigencia</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
- ${rows.map(p=>`<tr><td>${p.code}</td><td>${tlab(p.code)[1].replace('Promoción ','')}</td><td>${mtag(p.m)}</td><td>${esc(tname(p))}</td><td>${p.uoms.join(', ')}</td><td>${p.cant}</td><td>${money(p.dto)}</td><td>${esc(almName(p.suc))}</td><td>${fd(p.d1)} – ${fd(p.d2)}</td><td>${etag(p.est)}</td><td><button class="act" data-a="ver" data-i="${p.i}">Ver</button>${p.est!=='Inactiva'?`<button class="act red" data-a="inac" data-i="${p.i}">Inactivar</button>`:`<button class="act" data-a="reac" data-i="${p.i}">Reactivar</button>`}</td></tr>`).join('')||'<tr><td colspan="11">Sin resultados</td></tr>'}
+ <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th>Code</th><th>Tipo</th><th class="sort" data-a="sort">Margen a la fecha ${S.sort>0?'↑':'↓'}</th><th>Artículo / categoría</th><th>UoM</th><th>Escala</th><th>Dto. %</th><th>Almacén</th><th>Vigencia</th><th>Pronto pago</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+ ${rows.map(p=>`<tr><td>${p.code}</td><td>${tlab(p.code)[1].replace('Promoción ','')}</td><td>${mtag(p.m)}</td><td>${esc(tname(p))}</td><td>${p.uoms.join(', ')}</td><td>${p.cant}</td><td>${money(p.dto)}</td><td>${esc(almName(p.suc))}</td><td>${fd(p.d1)} – ${fd(p.d2)}</td><td>${p.pp?'SI':'NO'}</td><td>${etag(p.est)}</td><td><button class="act" data-a="ver" data-i="${p.i}">Ver</button>${p.est!=='Inactiva'?`<button class="act red" data-a="inac" data-i="${p.i}">Inactivar</button>`:`<button class="act" data-a="reac" data-i="${p.i}">Reactivar</button>`}</td></tr>`).join('')||'<tr><td colspan="12">Sin resultados</td></tr>'}
  </tbody></table></div></div><p class="note">Datos de ejemplo. Las promociones no se eliminan: se inactivan.</p>`;},
-nueva(){const F=S.form||(S.form=newForm());const isA=F.aplica==='art';const a=ART[F.art];
+nueva(){const F=S.form||(S.form=newForm());if(F.prev)return V.preview(F);const isA=F.aplica==='art';const a=ART[F.art];
  const tgt={aplica:F.aplica,art:isA?F.art:F.lin};const its=itemsOf(tgt);
  const uomOpts=isA?a.u:[...new Set(its.flatMap(k=>ART[k].u))];
  const n=F.esc.length*F.alm.length;const gifts=Object.keys(ART).filter(k=>ART[k].regalo||(isA&&k===F.art));
- return `<div class="head"><div><h1>Nueva promoción</h1><p class="sub">Por artículo o por categoría, para uno o varios almacenes</p></div><div class="row"><a class="btn" href="#listado">Cancelar</a><button class="btn pri" data-a="guardar">Guardar en portal</button></div></div>
+ return `<div class="head"><div><h1>Nueva promoción</h1><p class="sub">Por artículo o por categoría, para uno o varios almacenes</p></div><div class="row"><a class="btn" href="#listado">Cancelar</a><button class="btn pri" data-a="preview">Vista previa →</button></div></div>
  <div class="card"><h2>1. Datos generales</h2><p>Cada escala genera su propio Code (Tipo + correlativo) al guardar</p>
  <div class="row"><label style="width:240px">Tipo de promoción<select id="ntipo">${TIPOS.map(t=>opt(t[0],t[1],F.tipo===t[0])).join('')}</select></label>
  <label>Registrar por<span class="seg"><button data-a="aplica" data-v="art" class="${isA?'on':''}" aria-pressed="${isA}">Artículo</button><button data-a="aplica" data-v="cat" class="${!isA?'on':''}" aria-pressed="${!isA}">Categoría</button></span></label>
@@ -207,16 +208,17 @@ nueva(){const F=S.form||(S.form=newForm());const isA=F.aplica==='art';const a=AR
  :`<label style="width:240px">Categoría<select id="nlin">${S.cat.filter(c=>c.on).map(c=>opt(c.c,c.n,F.lin===c.c)).join('')}</select></label><span class="hint" style="padding-bottom:10px;white-space:normal">Incluye ${its.length} artículo${its.length>1?'s':''}: ${its.slice(0,4).map(k=>esc(ART[k].d)).join(' · ')}${its.length>4?' y '+(its.length-4)+' más':''}. <a href="#grupos">Editar categorías</a></span>`}</div>
  <div class="row"><div><div class="hint" style="margin-bottom:6px;font-weight:500">UoM (una o varias)</div><div class="chips">${uomOpts.map(u=>`<button class="chip ${F.uoms.includes(u)?'on':''}" data-a="uom" data-v="${u}" aria-pressed="${F.uoms.includes(u)}">${u}</button>`).join('')}</div></div>
  <label>Válido desde<input type="date" id="nd1" value="${F.d1}"></label><label>Válido hasta<input type="date" id="nd2" value="${F.d2}"></label>
- <label class="chk"><input type="checkbox" id="npp" ${F.pp?'checked':''}> Aplica descuento por pronto pago <span class="tag warn">Por definir en reunión</span></label></div>
- <div class="bon"><b style="font-size:13px">Escalas y bonificación por saltos</b>
- <div class="row"><label style="width:170px">Escalas (cant. mínima)<input id="nesc" value="${F.esc.map(e=>e.cant).join(', ')}" placeholder="1, 5, 10, 20"></label>
- <label class="wide" style="width:230px">Bonificación<select id="aart">${gifts.map(k=>opt(k,k+' · '+ART[k].d,F.auto.art===k)).join('')}</select></label>
- <label style="width:110px">Cantidad inicial<input type="number" min="0" id="aini" value="${F.auto.ini}"></label>
- <label style="width:110px">Salto por escala<input type="number" min="0" id="asal" value="${F.auto.salto}"></label>
- <label style="width:100px">Descuento %<input type="number" step="0.5" id="adto" value="${F.auto.dto}"></label>
+ <label class="chk"><input type="checkbox" id="npp" ${F.pp?'checked':''}> Entra a descuento por pronto pago <span class="hint">(activo por defecto; quítalo si esta promoción no participa)</span></label></div>
+ <div class="bon"><div class="head" style="align-items:center"><b style="font-size:13px">Escalas y bonificaciones por saltos</b><button class="btn lnk" data-a="addauto">+ Agregar bonificación por saltos</button></div>
+ <div class="row"><label style="width:200px">Escalas (cant. mínima)<input id="nesc" value="${F.esc.map(e=>e.cant).join(', ')}" placeholder="1, 5, 10, 20"></label><span class="hint" style="padding-bottom:10px">Separadas por comas. Se crean abajo, una fila por escala.</span></div>
+ ${F.autos.map((u,q)=>`<div class="row"><label class="wide" style="width:230px">Bonificación<select data-ai="${q}" data-k="art">${gifts.map(k=>opt(k,k+' · '+ART[k].d,u.art===k)).join('')}</select></label>
+ <label style="width:110px">Cantidad inicial<input type="number" min="0" data-ai="${q}" data-k="ini" value="${u.ini}"></label>
+ <label style="width:110px">Salto por escala<input type="number" min="0" data-ai="${q}" data-k="salto" value="${u.salto}"></label>
+ <label style="width:100px">Descuento %<input type="number" step="0.5" data-ai="${q}" data-k="dto" value="${u.dto}"></label>
  <label style="width:70px">UoM<input readonly tabindex="-1" aria-readonly="true" value="UND"></label>
- <button class="btn" data-a="autobon">Aplicar a las escalas</button></div>
- <span class="hint">Escribe las escalas separadas por comas y se crean abajo. "Aplicar" pone la bonificación ${esc(F.esc.map((e,i)=>F.auto.ini+i*F.auto.salto).join(', '))} UND en las escalas ${esc(F.esc.map(e=>e.cant).join(', '))}. Después puedes ajustar cada escala a mano.</span></div>
+ <span class="hint" style="padding-bottom:10px">${esc(F.esc.map((e,i)=>u.ini+i*u.salto).join(', '))} UND</span>
+ ${F.autos.length>1?`<button class="btn lnk red" data-a="delauto" data-i="${q}">Quitar</button>`:''}</div>`).join('')}
+ <div class="row" style="align-items:center"><button class="btn" data-a="autobon">Aplicar a las escalas</button><span class="hint">Pone estas bonificaciones en las escalas ${esc(F.esc.map(e=>e.cant).join(', '))}. Después puedes ajustar cada escala a mano o en la vista previa.</span></div></div>
  <div><div class="hint" style="margin-bottom:6px;font-weight:500">Almacenes / sucursales</div><div class="chips"><button class="chip ${F.alm.length===almOn().length?'on':''}" data-a="almall" aria-pressed="${F.alm.length===almOn().length}">Todas</button>${almOn().map(x=>`<button class="chip ${F.alm.includes(x.c)?'on':''}" data-a="alm" data-v="${x.c}" aria-pressed="${F.alm.includes(x.c)}">${esc(x.c+' - '+x.n)}</button>`).join('')}</div></div></div>
  <div class="card"><div class="head"><div><h2>2. Escalas y bonificaciones</h2><p>Cada escala tiene su descuento, sus bonificaciones y su margen a la fecha (costo de hoy, ${fd(today())})</p></div><button class="btn lnk" data-a="addesc">+ Agregar escala</button></div>
  ${F.esc.map((e,i)=>{const m=margen(tgt,e);return `<div class="esc ${m<0?'neg':''}"><div class="row"><b style="width:70px;padding-bottom:10px">Escala ${i+1}</b>
@@ -235,6 +237,15 @@ nueva(){const F=S.form||(S.form=newForm());const isA=F.aplica==='art';const a=AR
  <button class="btn lnk red" data-a="delbon" data-i="${i}" data-j="${j}">Quitar</button></div>`).join(''):'<span class="hint">Sin bonificaciones</span>'}</div></div>`}).join('')}
  <div class="info">Al guardar se crearán ${n} promociones en el portal (${F.esc.length} escala${F.esc.length>1?'s':''} × ${F.alm.length} almac${F.alm.length>1?'enes':'én'}), cada una con su propio Code y las UoM elegidas. Quedan pendientes de envío a SAP.</div></div>
  <p class="note">El margen de la escala incluye todas sus bonificaciones y no muestra el costo. En una categoría es el promedio de sus artículos. Prueba subir un descuento o agregar un regalo al 100%: si el margen queda negativo aparece una alerta.</p>`;},
+preview(F){const isA=F.aplica==='art';const tgt={aplica:F.aplica,art:isA?F.art:F.lin};let k=0;const rows=[];
+ F.alm.forEach(al=>F.esc.forEach((e,i)=>{k++;rows.push({code:F.tipo+String(S.seq+k).padStart(7,'0'),al,e,i,m:margen(tgt,e)});}));
+ const neg=rows.filter(r=>r.m<0).length;
+ return `<div class="head"><div><h1>Vista previa</h1><p class="sub">Revisa lo que se va a registrar antes de guardar. Puedes ajustar descuentos y bonificaciones aquí mismo.</p></div><div class="row"><button class="btn" data-a="unprev">← Volver a editar</button><button class="btn pri" data-a="guardar">Confirmar y guardar ${rows.length}</button></div></div>
+ <div class="card"><div class="row"><span class="tag">${rows.length} promociones</span><span class="tag off">${esc(tlab(F.tipo)[1])}</span><span class="tag off">${esc(tname(tgt))}</span><span class="tag off">UoM ${F.uoms.join(', ')}</span><span class="tag off">${fd(F.d1)} – ${fd(F.d2)}</span><span class="tag off">Pronto pago ${F.pp?'SI':'NO'}</span>${neg?`<span class="tag neg">${neg} con margen negativo</span>`:''}</div></div>
+ <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th>Code</th><th>Almacén</th><th>Escala</th><th>Dto. %</th>${isA?'<th>Precio final (ref.)</th>':''}<th>Margen a la fecha</th><th>Bonificaciones (UND)</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr${r.m<0?' style="background:var(--pk)"':''}><td>${r.code}</td><td>${esc(almName(r.al))}</td><td>${r.e.cant}</td><td><input type="number" step="0.5" data-e="${r.i}" data-k="dto" value="${r.e.dto}" style="width:80px;min-height:36px" aria-label="Descuento escala ${r.e.cant}"></td>${isA?`<td>${money(ART[F.art].pl*(1-r.e.dto/100))}</td>`:''}<td>${mtag(r.m)}</td><td>${r.e.bon.map((b,j)=>`<span style="display:inline-flex;gap:6px;align-items:center;margin-right:10px"><input type="number" min="0" data-e="${r.i}" data-b="${j}" data-k="cant" value="${b.cant}" style="width:70px;min-height:36px" aria-label="Cantidad ${esc(ART[b.art].d)}"> ${esc(ART[b.art].d)}${b.dto<100?` al ${b.dto}%`:''}</span>`).join('')||'—'} <button class="act" data-a="addbon" data-i="${r.i}">+ Agregar</button></td></tr>`).join('')}
+ </tbody></table></div></div>
+ <p class="note">Los cambios de descuento o bonificación se aplican a esa escala en todos los almacenes elegidos. Para cambiar almacenes, escalas o artículo, vuelve a editar. El margen negativo solo alerta, no impide guardar.</p>`;},
 lote(){const L=S.lote;const pend=myPromos().map(p=>({...p,m:margen(p)})).filter(p=>p.est==='Pendiente de envío');
  const st=steps(['Preparar lote','Validar lote','Enviar a SAP'],L.step);
  if(L.step===1)return `<div class="head"><div><h1>Envío por lote</h1><p class="sub">Selecciona las promociones del portal que quieres enviar a SAP · Paso 1 de 3</p></div></div>${st}
@@ -324,7 +335,11 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(
  else if(a==='uom'){const v=t.dataset.v;F.uoms=F.uoms.includes(v)?F.uoms.filter(x=>x!==v):[...F.uoms,v];render();}
  else if(a==='alm'){const v=t.dataset.v;F.alm=F.alm.includes(v)?F.alm.filter(x=>x!==v):[...F.alm,v];render();}
  else if(a==='almall'){F.alm=F.alm.length===almOn().length?[]:almOn().map(x=>x.c);render();}
- else if(a==='autobon'){F.esc.forEach((e,k)=>{const c=F.auto.ini+k*F.auto.salto;const b={art:F.auto.art,cant:c,dto:F.auto.dto};const j=e.bon.findIndex(x=>x.art===F.auto.art);if(j>=0)e.bon[j]=b;else e.bon.unshift(b);});toast('Bonificación aplicada: '+F.esc.map((e,k)=>F.auto.ini+k*F.auto.salto).join(', ')+' UND');render();}
+ else if(a==='autobon'){applyAutos(F);toast('Bonificaciones aplicadas a '+F.esc.length+' escalas');render();}
+ else if(a==='addauto'){F.autos.push({art:'1400028',ini:3,salto:3,dto:100});render();}
+ else if(a==='delauto'){F.autos.splice(i,1);render();}
+ else if(a==='preview'){if(!F.alm.length){toast('Elige al menos un almacén.');return;}if(!F.uoms.length){toast('Elige al menos una UoM.');return;}F.prev=true;scrollTo(0,0);render();}
+ else if(a==='unprev'){F.prev=false;render();}
  else if(a==='addesc'){const l=F.esc[F.esc.length-1];F.esc.push({cant:l.cant*2,dto:l.dto+2.5,bon:l.bon.map(b=>({...b,cant:b.cant*2}))});render();}
  else if(a==='delesc'){F.esc.splice(i,1);render();}
  else if(a==='addbon'){F.esc[i].bon.push({art:'9000001',cant:1,dto:100});render();}
@@ -367,13 +382,13 @@ document.addEventListener('change',ev=>{const t=ev.target,F=S.form;
  else if(t.id==='nart'){F.art=t.value;F.uoms=[firstUom(F)];render();}
  else if(t.id==='nlin'){F.lin=t.value;F.uoms=[firstUom(F)];render();}
  else if(t.id==='nesc'){const cs=[...new Set(t.value.split(/[,;\s]+/).map(x=>parseInt(x)).filter(x=>x>0))].sort((x,y)=>x-y);if(!cs.length){toast('Escribe al menos una escala.');render();return;}
-  const old=F.esc;F.esc=cs.map((c,k)=>old.find(e=>e.cant===c)||{cant:c,dto:old.length?old[Math.min(k,old.length-1)].dto:0,bon:[{art:F.auto.art,cant:F.auto.ini+k*F.auto.salto,dto:F.auto.dto}]});render();}
- else if(t.id==='aart'){F.auto.art=t.value;render();}else if(t.id==='aini'){F.auto.ini=+t.value||0;render();}else if(t.id==='asal'){F.auto.salto=+t.value||0;render();}else if(t.id==='adto'){F.auto.dto=+t.value||0;render();}
+  const old=F.esc;F.esc=cs.map((c,k)=>old.find(e=>e.cant===c)||{cant:c,dto:old.length?old[Math.min(k,old.length-1)].dto:0,bon:F.autos.map(u=>({art:u.art,cant:u.ini+k*u.salto,dto:u.dto}))});render();}
+ else if(t.dataset.ai!==undefined&&F){const u=F.autos[+t.dataset.ai];u[t.dataset.k]=t.tagName==='SELECT'?t.value:(+t.value||0);render();}
  else if(t.id==='nd1'){F.d1=t.value;}else if(t.id==='nd2'){F.d2=t.value;}else if(t.id==='npp'){F.pp=t.checked;}
  else if(t.tagName==='SELECT'&&t.dataset.b!==undefined&&F){F.esc[+t.dataset.e].bon[+t.dataset.b].art=t.value;render();}
 });
 addEventListener('hashchange',render);
-function start(d){if(d&&d.v===7)S=d;else seed();S.cat.forEach(c=>c.items.forEach(([k,n])=>ensureArt(k,n)));render();}
+function start(d){if(d&&d.v===8)S=d;else seed();S.cat.forEach(c=>c.items.forEach(([k,n])=>ensureArt(k,n)));render();}
 H?.ready?H.ready(start):start(H?.data??{});
 }
 </script>
