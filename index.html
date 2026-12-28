@@ -127,7 +127,9 @@ let S;
 function seed(){
  const P=(code,aplica,art,suc,uoms,cant,dto,bon,pp,est,d1,d2,cia)=>({code,aplica,art,suc,uoms,cant,dto,bon,pp,est,d1,d2,cia:cia||CIAS[0]});
  const PAN=n=>[{art:'9000001',cant:n,dto:100}],FRA=(n,d)=>[{art:'1400028',cant:n,dto:d}];
- S={v:4,user:null,cia:CIAS[0],seq:107803,f:{q:'',suc:'',est:'',lin:'',tip:'',uom:'',vig:''},sort:1,lote:{step:1,sel:[]},form:null,pdf:{suc:'2',tip:'',marca:''},
+ S={v:5,gtab:'cat',gsel:0,
+ cat:[{c:'1',n:'SINTETICOS PCMO',uso:'Y',on:true,items:[['1001502','CAJ04 ATTOM S420 SAE 0W-20 DE 5L'],['1001413','CAJ04 ATTOM S400 SAE 5W-30 API SQ DE 4L']]},{c:'2',n:'SINTETICOS MCO',uso:'N',on:true,items:[['1001390','CAJ06 RAYVON 4T J8000 SAE 10W-40 DE 1L'],['1001388','CAJ06 RAYVON 4T J8000 SAE 20W-50 DE 1L'],['1001373','CAJ06 RAYVON 4T J6000 SAE 15W-50 DE 1L'],['1001386','CAJ06 RAYVON 4T J6000 SAE 10W-40 DE 1L'],['1000367','CAJ12 ATTOM RAYVON 4T 15W50 API SN JASO MA2 DE 1 LT'],['1000622','CAJ12 SINTEK OIL RAYVON 4T SAE 10W40 JASO MA2 DE 1L'],['1000377','CAJ12 SINTEK OIL RAYVON 4T 15W50 API SM JASO MA2 DE 1 L'],['1000781','CAJ12 SINTEK OIL RAYVON 4T 20W50 DE 1 L'],['1001371','CAJ12 RAYVON 4T SCOOTER ST SAE 10W-40 DE 1L']]},{c:'3',n:'HCO BALDES',uso:'Y',on:true,items:[['1002001','BAL BLINDAX HD 15W40 DE 5 GL']]}],
+ merch:[{c:'1',n:'01 PANETON X 01 BALDE',on:true,cp:1,cb:1,gal:0,cgal:'N',monto:0,cmon:'N',items:[['1000440','BAL FORZA VIS SAE 25W60 API CF-4 DE 5 GAL'],['1000404','BAL FORZA TURBO API CF-4 SAE 25W50 DE 5 GAL'],['1000452','BAL FORZA ADVANCED SAE 15W40 DE 5 DE GAL'],['1000649','BAL VOLTEK C300 SAE 5W40 API CK-4 DE 5 GAL'],['1001483','BAL FORZA DEFENDER 15W40 API CK-4 DE 5 GAL'],['1000470','BAL FORZA RAYGOLD SAE 15W40 API CK-4 DE 5 GAL'],['1000411','BAL FORZA PLUS SAE 15W40 DE 5 GAL']]},{c:'2',n:'01 PANETON X 10 GALONES',on:true,cp:10,cb:1,gal:10,cgal:'Y',monto:0,cmon:'N',items:[['1002002','CIL BLINDAX HD 15W40 DE 55 GL']]}],user:null,cia:CIAS[0],seq:107803,f:{q:'',suc:'',est:'',lin:'',tip:'',uom:'',vig:''},sort:1,lote:{step:1,sel:[]},form:null,pdf:{suc:'2',tip:'',marca:''},
  alm:[['1','ANCON'],['2','AREQUIPA'],['10','PTOMALDONADO'],['11','PUCALLPA'],['12','PUNO'],['13','TARAPOTO'],['14','TRUJILLO'],['15','IQUITOS'],['16','CAJAMARCA'],['17','JAEN'],['18','PROVCERCANAS'],['19','TACNA'],['20','HUANUCO'],['21','AYACUCHO'],['22','ROFALAB-DISTRIBUIDOR'],['23','CUENTAS CLAVE']].map(([c,n])=>({c,n,on:true})),
  promos:[
  P('PRGEN0107780','art','1001502','2',['CAJ04'],10,11,PAN(6),true,'Activa','2027-01-01','2027-01-31'),
@@ -230,6 +232,20 @@ almacenes(){return `<div class="head"><div><h1>Almacenes promocionales</h1><p cl
  <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th>Code</th><th>Name</th><th>Estado</th><th>Promociones</th><th>Acciones</th></tr></thead><tbody>
  ${S.alm.map((x,i)=>{const n=S.promos.filter(p=>p.suc===x.c&&p.cia===S.cia).length;return `<tr><td>${esc(x.c)}</td><td><input data-alm="${i}" value="${esc(x.n)}" aria-label="Nombre del almacén ${esc(x.c)}" style="min-height:36px;width:min(320px,60vw)"></td><td><span class="tag ${x.on?'':'off'}">${x.on?'Activo':'Inactivo'}</span></td><td>${n}</td><td><button class="act ${x.on?'red':''}" data-a="almtog" data-i="${i}">${x.on?'Inactivar':'Activar'}</button></td></tr>`}).join('')}
  </tbody></table></div></div><p class="note">El nombre se edita directo en la tabla. Los almacenes inactivos no aparecen al crear promociones ni en el PDF. Los códigos 3 al 9 no se veían en la captura de SAP; CUENTAS CLAVE usa un código provisional (23).</p>`;},
+grupos(){const T=S.gtab,L=S[T],g=L[S.gsel]||L[0];if(!L[S.gsel])S.gsel=0;const isC=T==='cat';
+ const yn=(k,lab)=>`<label style="width:170px">${lab}<select data-g="${k}">${opt('Y','Sí (Y)',g[k]==='Y')}${opt('N','No (N)',g[k]==='N')}</select></label>`;
+ const num=(k,lab,st)=>`<label style="width:170px">${lab}<input type="number" step="${st||1}" data-g="${k}" value="${g[k]}"></label>`;
+ return `<div class="head"><div><h1>Grupos de SKU</h1><p class="sub">Mantenimiento de los grupos de artículos de SAP que usan las promociones</p></div><button class="btn pri" data-a="gnew">+ Nuevo grupo</button></div>
+ <div class="tabs" role="tablist">${[['cat','Categorías de promoción'],['merch','Reglas de merchandising']].map(([k,l])=>`<button role="tab" class="tab ${T===k?'on':''}" aria-selected="${T===k}" data-a="gtab" data-v="${k}">${l} <span>${S[k].length}</span></button>`).join('')}</div>
+ <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th>Code</th><th>Name</th>${isC?'<th>Usando promoción</th>':'<th>Cant. promocional</th><th>Cant. bonificación</th><th>Galones</th>'}<th>Artículos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+ ${L.map((x,i)=>`<tr style="${i===S.gsel?'background:var(--acl)':''}"><td>${esc(x.c)}</td><td><b>${esc(x.n)}</b></td>${isC?`<td>${x.uso}</td>`:`<td>${x.cp}</td><td>${x.cb}</td><td>${x.gal}${x.cgal==='Y'?' (calc.)':''}</td>`}<td>${x.items.length}</td><td><span class="tag ${x.on?'':'off'}">${x.on?'Activo':'Inactivo'}</span></td><td><button class="act" data-a="gsel" data-i="${i}">Editar</button><button class="act ${x.on?'red':''}" data-a="gtog" data-i="${i}">${x.on?'Inactivar':'Activar'}</button></td></tr>`).join('')}
+ </tbody></table></div></div>
+ ${g?`<div class="card"><h2>${isC?'Categoría':'Regla de merch'}: ${esc(g.n)}</h2><p>Los cambios se guardan en el portal y se envían a SAP</p>
+ <div class="row"><label style="width:90px">Code<input readonly tabindex="-1" aria-readonly="true" value="${esc(g.c)}"></label><label style="flex:1 1 280px">Name<input data-g="n" value="${esc(g.n)}"></label>${isC?yn('uso','Usando promoción'):''}</div>
+ ${isC?'':`<div class="row">${num('cp','Cantidad promocional')}${num('cb','Cantidad de bonificación')}${num('gal','Cantidad en galones')}${yn('cgal','Calculado en galones')}${num('monto','Monto',0.01)}${yn('cmon','Monto calculado')}</div>`}
+ <div class="scroll"><table><thead><tr><th>#</th><th>Código de artículo</th><th>Nombre de artículo</th><th></th></tr></thead><tbody>${g.items.map((it,j)=>`<tr><td>${j+1}</td><td>${esc(it[0])}</td><td>${esc(it[1])}</td><td><button class="act red" data-a="gdel" data-j="${j}">Quitar del grupo</button></td></tr>`).join('')||'<tr><td colspan="4">Sin artículos</td></tr>'}</tbody></table></div>
+ <div class="row"><label style="width:150px">Código de artículo<input id="gic" placeholder="1000000"></label><label style="flex:1 1 320px">Nombre de artículo<input id="gin" placeholder="Lo trae SAP al escribir el código"></label><button class="btn" data-a="gadd">+ Agregar artículo</button></div></div>`:''}
+ <p class="note">Los grupos no se eliminan: se inactivan. Quitar un artículo solo lo saca del grupo. Datos de ejemplo tomados de las pantallas de SAP.</p>`;},
 historico(){return `<div class="head"><div><h1>Histórico de cambios</h1><p class="sub">Quién creó, modificó, envió o inactivó cada promoción</p></div><a class="btn" href="#pdf">Exportar PDF</a></div>
  <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Code</th><th>Campo</th><th>Antes</th><th>Después</th></tr></thead><tbody>
  ${S.hist.map(h=>`<tr>${h.map((c,i)=>`<td>${i===2?`<span class="tag ${c==='Inactivó'?'err':c.startsWith('Env')?'warn':''}">${esc(c)}</span>`:esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;},
@@ -251,7 +267,7 @@ pdf(){const Q=S.pdf;if(!almOn().some(a=>a.c===Q.suc))Q.suc=almOn()[0]?.c||'';
  </tbody></table></div><p class="note" style="margin-top:12px">Marca y producto vienen del maestro de artículos de SAP. Crédito = contado × 1.05. Datos de ejemplo.</p></div>`;}
 };
 const NAV=[['listado','Promociones'],['nueva','Nueva promoción'],['lote','Envío por lote'],['historico','Histórico'],['pdf','PDF vendedores']];
-const CR={listado:'Promociones  /  Listado',nueva:'Promociones  /  Nueva promoción',lote:'Envío por lote',historico:'Histórico',pdf:'Exportar  /  PDF vendedores',almacenes:'Mantenimiento  /  Almacenes promocionales'};
+const CR={listado:'Promociones  /  Listado',nueva:'Promociones  /  Nueva promoción',lote:'Envío por lote',historico:'Histórico',pdf:'Exportar  /  PDF vendedores',almacenes:'Mantenimiento  /  Almacenes promocionales',grupos:'Mantenimiento  /  Grupos de SKU'};
 function loginView(){return `<div class="login"><div class="art"><div><b style="font-size:18px">Promociones SAP</b></div><div><h1>Crea, valida y envía tus promociones a SAP desde un solo lugar.</h1><p>Portal de marketing para promociones de SAP Business One, con margen a la fecha y envío por lote.</p></div>
  <div class="bars"><div>PRGEN0107780 · ATTOM S420 0W-20 <b>8.3%</b></div><div>PRESP0107790 · Línea HCO <b>17.5%</b></div><div>PRGEN0107802 · BRILLANTA <b style="color:#ff9db2">-1.3%</b></div></div></div>
  <form id="login"><div><h1 style="font-size:30px">Iniciar sesión</h1><p class="sub">Elige el país (compañía) con el que vas a trabajar</p></div>
@@ -263,7 +279,7 @@ function loginView(){return `<div class="login"><div class="art"><div><b style="
 function render(){const root=$('#root');
  if(!S.user){root.innerHTML=loginView();return;}
  const r=V[location.hash.slice(1)]?location.hash.slice(1):'listado';
- if(!root.querySelector('.app'))root.innerHTML=`<div class="app"><aside><b>Promociones SAP</b><small>Marketing</small>${NAV.map(([k,l])=>`<a href="#${k}" data-r="${k}">${l}</a>`).join('')}<span class="sep">Mantenimiento</span><a href="#almacenes" data-r="almacenes">Almacenes promocionales</a></aside><div><div class="top"><span id="crumb"></span><div class="row" style="align-items:center"><span class="tag">● Conectado a SAP B1</span><select id="tcia" aria-label="País / compañía"></select><b id="tuser"></b><button class="btn lnk" data-a="logout">Salir</button></div></div><main id="view"></main></div></div>`;
+ if(!root.querySelector('.app'))root.innerHTML=`<div class="app"><aside><b>Promociones SAP</b><small>Marketing</small>${NAV.map(([k,l])=>`<a href="#${k}" data-r="${k}">${l}</a>`).join('')}<span class="sep">Mantenimiento</span><a href="#almacenes" data-r="almacenes">Almacenes promocionales</a><a href="#grupos" data-r="grupos">Grupos de SKU</a></aside><div><div class="top"><span id="crumb"></span><div class="row" style="align-items:center"><span class="tag">● Conectado a SAP B1</span><select id="tcia" aria-label="País / compañía"></select><b id="tuser"></b><button class="btn lnk" data-a="logout">Salir</button></div></div><main id="view"></main></div></div>`;
  $('#tcia').innerHTML=CIAS.map(c=>opt(c,c,S.cia===c)).join('');$('#tuser').textContent=S.user;
  $('#view').innerHTML=V[r]();$('#crumb').textContent=CR[r];
  document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));}
@@ -297,11 +313,18 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(
   hist('Envío por lote','—','—','—',s+' registros');S.lote={step:3,sel:[],sent:s,failed:f};render();}
  else if(a==='l0'){S.lote={step:1,sel:[]};render();}
  else if(a==='addalm'){const c=$('#acode').value.trim(),n=$('#aname').value.trim().toUpperCase();if(!c||!n){toast('Completa Code y Name.');return;}if(S.alm.some(x=>x.c===c)){toast('Ya existe el Code '+c);return;}S.alm.push({c,n,on:true});toast('Almacén '+c+' - '+n+' agregado');render();}
+ else if(a==='gtab'){S.gtab=t.dataset.v;S.gsel=0;render();}
+ else if(a==='gsel'){S.gsel=i;render();}
+ else if(a==='gtog'){const x=S[S.gtab][i];x.on=!x.on;toast(`${x.n} ${x.on?'activado':'inactivado'}`);render();}
+ else if(a==='gdel'){const g=S[S.gtab][S.gsel];const it=g.items.splice(+t.dataset.j,1)[0];toast(it[0]+' quitado de '+g.n);render();}
+ else if(a==='gadd'){const c=$('#gic').value.trim(),n=$('#gin').value.trim().toUpperCase()||(ART[c]&&ART[c].d)||'';const g=S[S.gtab][S.gsel];if(!c||!n){toast('Escribe el código y el nombre del artículo.');return;}if(g.items.some(x=>x[0]===c)){toast('El artículo ya está en el grupo.');return;}g.items.push([c,n]);render();}
+ else if(a==='gnew'){const L=S[S.gtab];const c=String(Math.max(0,...L.map(x=>+x.c||0))+1);L.push(S.gtab==='cat'?{c,n:'NUEVA CATEGORÍA',uso:'N',on:true,items:[]}:{c,n:'NUEVA REGLA DE MERCH',on:true,cp:1,cb:1,gal:0,cgal:'N',monto:0,cmon:'N',items:[]});S.gsel=L.length-1;render();toast('Grupo '+c+' creado. Edita su nombre abajo.');}
  else if(a==='almtog'){const x=S.alm[i];x.on=!x.on;if(!x.on&&S.form)S.form.alm=S.form.alm.filter(c=>c!==x.c);toast(`${x.c} - ${x.n} ${x.on?'activado':'inactivado'}`);render();}
 });
 function refocus(sel,pos){const n=document.querySelector(sel);if(n){n.focus();try{if(pos!=null)n.setSelectionRange(pos,pos)}catch(x){}}}
 document.addEventListener('input',ev=>{const t=ev.target,F=S.form;
  if(t.id==='fq'){S.f.q=t.value;const p=t.selectionStart;render();refocus('#fq',p);return;}
+ if(t.dataset.g!==undefined&&t.tagName==='INPUT'){const g=S[S.gtab][S.gsel],k=t.dataset.g;g[k]=k==='n'?t.value.toUpperCase():(parseFloat(t.value)||0);return;}
  if(t.dataset.alm!==undefined){S.alm[+t.dataset.alm].n=t.value.toUpperCase();return;}
  if(t.dataset.e!==undefined&&t.tagName==='INPUT'&&F){const e=F.esc[+t.dataset.e],k=t.dataset.k,v=parseFloat(t.value)||0;
   let sel;if(t.dataset.b!==undefined){e.bon[+t.dataset.b][k]=v;sel=`[data-e="${t.dataset.e}"][data-b="${t.dataset.b}"][data-k="${k}"]`;}else{e[k]=v;sel=`[data-e="${t.dataset.e}"][data-k="${k}"]:not([data-b])`;}
@@ -310,6 +333,8 @@ document.addEventListener('input',ev=>{const t=ev.target,F=S.form;
 document.addEventListener('change',ev=>{const t=ev.target,F=S.form;
  const m={fest:'est',flin:'lin',ftip:'tip',fuom:'uom',fvig:'vig'};
  if(m[t.id]){S.f[m[t.id]]=t.value;render();}
+ else if(t.tagName==='SELECT'&&t.dataset.g!==undefined){S[S.gtab][S.gsel][t.dataset.g]=t.value;render();}
+ else if(t.tagName==='INPUT'&&t.dataset.g!==undefined){render();}
  else if(t.id==='tcia'){S.cia=t.value;S.f.suc='';S.lote={step:1,sel:[]};toast('País: '+S.cia);render();}
  else if(t.id==='pdfs'){S.pdf.suc=t.value;render();}else if(t.id==='pdft'){S.pdf.tip=t.value;render();}else if(t.id==='pdfm'){S.pdf.marca=t.value;render();}
  else if(t.id==='ntipo'){F.tipo=t.value;render();}
@@ -319,7 +344,7 @@ document.addEventListener('change',ev=>{const t=ev.target,F=S.form;
  else if(t.tagName==='SELECT'&&t.dataset.b!==undefined&&F){F.esc[+t.dataset.e].bon[+t.dataset.b].art=t.value;render();}
 });
 addEventListener('hashchange',render);
-function start(d){if(d&&d.v===4)S=d;else seed();render();}
+function start(d){if(d&&d.v===5)S=d;else seed();render();}
 H?.ready?H.ready(start):start(H?.data??{});
 }
 </script>
