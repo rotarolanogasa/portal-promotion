@@ -6,19 +6,19 @@
 <title>Prototipo plataforma de promociones</title>
 <meta name="claude:search" content="Prototipo navegable de un portal web para gestionar promociones de SAP Business One: inicio de sesión multicompañía, listado con filtros por vigencia y margen, nueva promoción por artículo o línea con escalas y bonificaciones, envío por lote a SAP, mantenimiento de almacenes promocionales, histórico y PDF para vendedores. Parecido a un panel administrativo o ERP web.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f7f6,#04140d);--card:light-dark(#fff,#0b2219);--ink:light-dark(#111,#eaf3ee);--mu:light-dark(#5d6763,#9db1a7);--bd:light-dark(#dde2df,#1d3a2e);--ac:#00a86b;--acd:light-dark(#007a4e,#3fd29a);--acl:light-dark(#e3f6ee,#0f3326);--pk:light-dark(#ffd6e0,#4a1a26);--rd:light-dark(#a3122f,#ff9db2);--am:light-dark(#8a5a00,#ffd27a);--aml:light-dark(#fff1d1,#3a2a08);--side:#04140d;--dis:light-dark(#eef1ef,#12291f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f2f5f9;--card:#fff;--ink:#1b2330;--mu:#55627a;--bd:#d5dde8;--ac:#0b4a92;--acd:#0b4a92;--acl:#e4edf8;--pk:#fde4e4;--rd:#a8101a;--am:#7a5600;--aml:#fff3cf;--side:#0b4a92;--dis:#eef2f7}
+
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
-aside{background:var(--side);color:#eaf3ee;padding:20px 12px;display:flex;flex-direction:column;gap:4px}
-aside b{font-size:18px;font-weight:800;padding:0 10px}aside small{color:#9db1a7;padding:0 10px 18px}
-aside a{color:#c6d6ce;text-decoration:none;padding:11px 12px;border-radius:6px}
-aside a.on{background:#0f3326;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--ac)}
-aside .sep{border-top:1px solid #1d3a2e;margin:10px 0 6px;padding:8px 12px 0;color:#7f978b;font-size:12.5px}
+aside{background:var(--side);color:#fff;padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+aside b{font-size:18px;font-weight:800;padding:0 10px}aside small{color:#bcd0ea;padding:0 10px 18px}
+aside a{color:#fff;font-weight:600;text-decoration:none;padding:11px 12px;border-radius:6px}
+aside a.on{background:#2c68ae;color:#fff;font-weight:700}
+aside .sep{border-top:1px solid #2c68ae;margin:10px 0 6px;padding:8px 12px 0;color:#bcd0ea;font-size:12.5px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--bd);flex-wrap:wrap}
 .top span{color:var(--mu)}.top select{min-height:38px;font-size:14px}
 main{padding:24px;display:flex;flex-direction:column;gap:18px;max-width:1240px}
@@ -29,7 +29,7 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:800}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:14px}
 .card h2{font-size:17px;margin:0}.card p{margin:0;color:var(--mu);font-size:13px}
 .btn{border:1px solid var(--bd);background:var(--card);border-radius:6px;padding:0 16px;min-height:42px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;text-decoration:none}
-.btn.pri{background:var(--ac);border-color:var(--ac);color:#04140d;font-weight:600}
+.btn.pri{background:#c8141c;border-color:#c8141c;color:#fff;font-weight:700}
 .btn:disabled,.btn.pri:disabled{background:var(--dis);border-color:var(--bd);color:var(--mu);cursor:not-allowed}
 .btn.lnk{border:0;background:none;color:var(--acd);padding:0 4px;min-height:32px}
 .btn.lnk.red{color:var(--rd)}
@@ -38,7 +38,12 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:800}
 label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu);font-weight:500}
 input,select{font-size:16px;min-height:42px;border:1px solid var(--bd);border-radius:6px;padding:0 10px;background:var(--card)}
 input[readonly]{background:var(--dis);color:var(--mu);pointer-events:none;user-select:none;border-style:dashed}
-input[type=checkbox]{min-height:auto;width:18px;height:18px;accent-color:var(--ac)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;min-height:auto;width:20px;height:20px;margin:0;border:2px solid #1b2330;border-radius:4px;background:#fff;cursor:pointer;display:inline-grid;place-content:center;vertical-align:middle}
+input[type=checkbox]:checked{background:var(--ac);border-color:var(--ac)}
+input[type=checkbox]:checked::after{content:'';width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:#1b2330;caret-color:#1b2330}
+a.btn,a.btn:visited{color:var(--ink)}a.btn.pri,a.btn.pri:visited{color:#fff}
+select,input{color:var(--ink);background-color:#fff}
 .chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:42px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -58,7 +63,7 @@ th.sort{cursor:pointer;color:var(--acd)}
 .chip.on{background:var(--acl);border-color:var(--ac);color:var(--acd);font-weight:600}
 .seg{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}
 .seg button{border:0;background:var(--card);padding:0 16px;min-height:42px;cursor:pointer}
-.seg button.on{background:var(--ac);color:#04140d;font-weight:600}
+.seg button.on{background:var(--ac);color:#fff;font-weight:600}
 .esc{border:1px solid var(--bd);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .esc.neg{border-color:var(--rd)}
 .esc .row label{width:118px}
@@ -69,7 +74,7 @@ th.sort{cursor:pointer;color:var(--acd)}
 .steps{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .st{display:flex;align-items:center;gap:8px;color:var(--mu)}
 .st i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--dis);font-style:normal;font-weight:700}
-.st.on{color:var(--ink);font-weight:600}.st.on i{background:var(--ac);color:#04140d}.st.ok i{background:var(--acd);color:#fff}
+.st.on{color:var(--ink);font-weight:600}.st.on i{background:var(--ac);color:#fff}.st.ok i{background:var(--acd);color:#fff}
 .line{width:40px;height:2px;background:var(--bd)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .kpi{border-radius:8px;padding:16px;background:var(--acl);color:var(--acd)}.kpi.neg{background:var(--pk);color:var(--rd)}
@@ -77,18 +82,23 @@ th.sort{cursor:pointer;color:var(--acd)}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:340px;z-index:9}
 .toast.show{opacity:1}
 .pdf{background:#fff;color:#111;border:1px solid var(--bd);padding:26px;border-radius:4px}
-.pdf th{background:#1f3b5a;color:#fff}.pdf td{border-color:#ddd}
+.pdf th{background:#0b4a92;color:#fff}.pdf td{border-color:#ddd}
 .pdft td{vertical-align:middle}.pdft tr.grp td{border-top:2px solid #333}.pdft .marca{width:44px;padding:4px;border-right:1px solid #ccc;text-align:center}.pdft .marca span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;font-size:18px;letter-spacing:1px}.pdft .prodc{font-weight:700;font-size:12px;white-space:normal;max-width:110px;border-right:1px solid #ddd}
 .note{font-size:12.5px;color:var(--mu)}
 .login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-.login .art{background:var(--side);color:#eaf3ee;padding:48px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
-.login .art h1{font-size:46px;color:#fff}.login .art p{color:#9db1a7;max-width:440px}
+.login .art{background:var(--side);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.login .art h1{font-size:46px;color:#fff}.login .art p{color:#d6e3f3;max-width:440px}
 .login .art .bars{display:flex;flex-direction:column;gap:10px}
-.login .art .bars div{min-height:38px;border-radius:6px;background:#0f3326;display:flex;align-items:center;padding:6px 14px;justify-content:space-between;gap:10px;font-size:14px}
-.login .art .bars div b{color:var(--ac)}
+.login .art .bars div{min-height:38px;border-radius:6px;background:#2c68ae;display:flex;align-items:center;padding:6px 14px;justify-content:space-between;gap:10px;font-size:14px}
+.login .art .bars div b{color:#ffd15c}
 .login form{display:flex;flex-direction:column;gap:16px;padding:48px;justify-content:center;max-width:460px;width:100%;margin:auto}
 @media(max-width:800px){.app,.login{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap;align-items:center}aside small,aside .sep{display:none}main{padding:16px}h1{font-size:28px}.login .art{padding:28px}.login .art h1{font-size:34px}.login form{padding:28px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+.top{border-top:3px solid #ffd15c}
+.card>h2:first-child{margin:-18px -18px 0;padding:12px 18px;background:var(--side);color:#fff;border-radius:7px 7px 0 0}
+.card{box-shadow:0 1px 2px rgba(11,74,146,.06)}
+.login form .btn.pri{justify-content:center}
 </style>
 </head>
 <body>
@@ -180,7 +190,7 @@ listado(){const f=S.f;const all=myPromos();
  <button class="btn" data-a="clr">Limpiar</button></div></div>
  <div class="tabs" role="tablist">${['',...sucs].map(c=>{const n=all.filter(p=>!c||p.suc===c).length;return `<button role="tab" class="tab ${f.suc===c?'on':''}" aria-selected="${f.suc===c}" data-a="tab" data-v="${c}">${c?esc(almName(c)):'Todas'} <span>${n}</span></button>`}).join('')}</div>
  ${neg?`<div class="alert">${neg} promoción${neg>1?'es':''} con margen negativo a la fecha en esta lista.</div>`:''}
- <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th>Code</th><th>Tipo</th><th class="sort" data-a="sort">Margen a la fecha ${S.sort>0?'↑':'↓'}</th><th>Artículo / línea</th><th>UoM</th><th>Escala</th><th>Dto. %</th><th>Almacén</th><th>Vigencia</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+ <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th>Code</th><th>Tipo</th><th class="sort" data-a="sort">Margen a la fecha ${S.sort>0?'↑':'↓'}</th><th>Artículo / categoría</th><th>UoM</th><th>Escala</th><th>Dto. %</th><th>Almacén</th><th>Vigencia</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
  ${rows.map(p=>`<tr><td>${p.code}</td><td>${tlab(p.code)[1].replace('Promoción ','')}</td><td>${mtag(p.m)}</td><td>${esc(tname(p))}</td><td>${p.uoms.join(', ')}</td><td>${p.cant}</td><td>${money(p.dto)}</td><td>${esc(almName(p.suc))}</td><td>${fd(p.d1)} – ${fd(p.d2)}</td><td>${etag(p.est)}</td><td><button class="act" data-a="ver" data-i="${p.i}">Ver</button>${p.est!=='Inactiva'?`<button class="act red" data-a="inac" data-i="${p.i}">Inactivar</button>`:`<button class="act" data-a="reac" data-i="${p.i}">Reactivar</button>`}</td></tr>`).join('')||'<tr><td colspan="11">Sin resultados</td></tr>'}
  </tbody></table></div></div><p class="note">Datos de ejemplo. Las promociones no se eliminan: se inactivan.</p>`;},
 nueva(){const F=S.form||(S.form=newForm());const isA=F.aplica==='art';const a=ART[F.art];
@@ -217,14 +227,14 @@ nueva(){const F=S.form||(S.form=newForm());const isA=F.aplica==='art';const a=AR
 lote(){const L=S.lote;const pend=myPromos().map(p=>({...p,m:margen(p)})).filter(p=>p.est==='Pendiente de envío');
  const st=steps(['Preparar lote','Validar lote','Enviar a SAP'],L.step);
  if(L.step===1)return `<div class="head"><div><h1>Envío por lote</h1><p class="sub">Selecciona las promociones del portal que quieres enviar a SAP · Paso 1 de 3</p></div></div>${st}
- <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th><input type="checkbox" data-a="selall" aria-label="Seleccionar todas" ${pend.length&&pend.every(p=>L.sel.includes(p.code))?'checked':''}></th><th>Code</th><th>Almacén</th><th>Artículo / línea</th><th>UoM</th><th>Escala</th><th>Dto. %</th><th>Margen a la fecha</th><th>Vigencia</th></tr></thead><tbody>
+ <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th><input type="checkbox" data-a="selall" aria-label="Seleccionar todas" ${pend.length&&pend.every(p=>L.sel.includes(p.code))?'checked':''}></th><th>Code</th><th>Almacén</th><th>Artículo / categoría</th><th>UoM</th><th>Escala</th><th>Dto. %</th><th>Margen a la fecha</th><th>Vigencia</th></tr></thead><tbody>
  ${pend.map(p=>`<tr><td><input type="checkbox" data-a="sel" data-v="${p.code}" ${L.sel.includes(p.code)?'checked':''} aria-label="Seleccionar ${p.code}"></td><td>${p.code}</td><td>${esc(almName(p.suc))}</td><td>${esc(tname(p))}</td><td>${p.uoms.join(', ')}</td><td>${p.cant}</td><td>${money(p.dto)}</td><td>${mtag(p.m)}</td><td>${fd(p.d1)} – ${fd(p.d2)}</td></tr>`).join('')||'<tr><td colspan="9">No hay promociones pendientes. Crea una en Nueva promoción.</td></tr>'}
  </tbody></table></div></div><div class="head"><b>${L.sel.length} seleccionadas</b><div class="row" style="align-items:center">${L.sel.length?'':'<span class="hint">Marca al menos una promoción para validar el lote</span>'}<button class="btn pri" data-a="l2" ${L.sel.length?'':'disabled'}>Validar lote →</button></div></div>`;
  const sel=pend.filter(p=>L.sel.includes(p.code)).map(p=>({...p,err:p.suc==='2'&&p.art==='1003001'?'Artículo no habilitado en este almacén':''}));
  const ok=sel.filter(p=>!p.err),neg=sel.filter(p=>p.m<0);
  if(L.step===2)return `<div class="head"><div><h1>Envío por lote</h1><p class="sub">El portal revisa cada promoción contra SAP y su margen a la fecha · Paso 2 de 3</p></div></div>${st}
  <div class="card"><div class="row"><span class="tag">${ok.length} listas</span>${sel.length-ok.length?`<span class="tag err">${sel.length-ok.length} con error</span>`:''}${neg.length?`<span class="tag neg">${neg.length} margen negativo</span>`:''}</div>
- <div class="scroll"><table><thead><tr><th>Code</th><th>Almacén</th><th>Artículo / línea</th><th>Escala</th><th>Margen a la fecha</th><th>Validación</th></tr></thead><tbody>
+ <div class="scroll"><table><thead><tr><th>Code</th><th>Almacén</th><th>Artículo / categoría</th><th>Escala</th><th>Margen a la fecha</th><th>Validación</th></tr></thead><tbody>
  ${sel.map(p=>`<tr><td>${p.code}</td><td>${esc(almName(p.suc))}</td><td>${esc(tname(p))}</td><td>${p.cant}</td><td>${mtag(p.m)}</td><td>${p.err?`<span class="tag err">Error: ${p.err}</span>`:p.m<0?'<span class="tag warn">Alerta: margen negativo, revisar</span>':'<span class="tag">OK</span>'}</td></tr>`).join('')}
  </tbody></table></div><p>El margen negativo solo alerta, no bloquea. Las promociones con error se quedan en el portal como pendientes.</p></div>
  <div class="head"><button class="btn" data-a="l1">← Atrás</button><button class="btn pri" data-a="l3" ${ok.length?'':'disabled'}>Enviar ${ok.length} a SAP →</button></div>`;
@@ -273,7 +283,7 @@ pdf(){const Q=S.pdf;if(!almOn().some(a=>a.c===Q.suc))Q.suc=almOn()[0]?.c||'';
 const NAV=[['listado','Promociones'],['nueva','Nueva promoción'],['lote','Envío por lote'],['historico','Histórico'],['pdf','PDF vendedores']];
 const CR={listado:'Promociones  /  Listado',nueva:'Promociones  /  Nueva promoción',lote:'Envío por lote',historico:'Histórico',pdf:'Exportar  /  PDF vendedores',almacenes:'Mantenimiento  /  Almacenes promocionales',grupos:'Mantenimiento  /  Categorías de promoción'};
 function loginView(){return `<div class="login"><div class="art"><div><b style="font-size:18px">Promociones SAP</b></div><div><h1>Crea, valida y envía tus promociones a SAP desde un solo lugar.</h1><p>Portal de marketing para promociones de SAP Business One, con margen a la fecha y envío por lote.</p></div>
- <div class="bars"><div>PRGEN0107780 · ATTOM S420 0W-20 <b>8.3%</b></div><div>PRESP0107790 · Línea HCO <b>17.5%</b></div><div>PRGEN0107802 · BRILLANTA <b style="color:#ff9db2">-1.3%</b></div></div></div>
+ <div class="bars"><div>PRGEN0107780 · ATTOM S420 0W-20 <b>8.3%</b></div><div>PRESP0107790 · Categoría HCO BALDES <b>17.5%</b></div><div>PRGEN0107802 · BRILLANTA <b style="color:#ffd0d3">-1.3%</b></div></div></div>
  <form id="login"><div><h1 style="font-size:30px">Iniciar sesión</h1><p class="sub">Elige el país (compañía) con el que vas a trabajar</p></div>
  <label>País / compañía<select id="lcia">${CIAS.map(c=>opt(c,c,S.cia===c)).join('')}</select></label>
  <label>Usuario<input id="luser" autocomplete="username" placeholder="Usuario" required></label>
