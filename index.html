@@ -151,11 +151,11 @@ function precioFinal(k,e){const a=ART[k];let venta=e.cant*a.pl*(1-e.dto/100),uds
  (e.bon||[]).forEach(b=>{if(!ART[b.art]||isMerch(b.art))return;const g=ART[b.art],q=b.cant/nU(b.art);
   if(b.art===k){uds+=q;venta+=q*g.pl*(1-b.dto/100);}else venta-=q*g.pl*(b.dto/100);});return uds?Math.max(0,venta)/uds:0;}
 function margen(p,e){const its=itemsOf(p);if(!its.length)return 0;return its.reduce((s,k)=>s+margenItem(k,e||p),0)/its.length;}
-let S;
+let S,VIS=[];
 function seed(){
  const P=(code,aplica,art,suc,uoms,cant,dto,bon,pp,est,d1,d2,cia)=>({code,aplica,art,suc,uoms,cant,dto,bon,pp,est,d1,d2,cia:cia||CIAS[0]});
  const PAN=n=>[{art:'9000001',cant:n,dto:100}],FRA=(n,d)=>[{art:'1400028',cant:n,dto:d}];
- S={v:14,cfg:{excl:['MATERIAL PUBLICITARIO'],pp:true},gtab:'cat',gsel:0,
+ S={v:16,msel:[],cfg:{excl:['MATERIAL PUBLICITARIO'],pp:true},gtab:'cat',gsel:0,
  cat:[{c:'1',n:'SINTETICOS PCMO',uso:'Y',on:true,items:[['1001502','CAJ04 ATTOM S420 SAE 0W-20 DE 5L'],['1001413','CAJ04 ATTOM S400 SAE 5W-30 API SQ DE 4L']]},{c:'2',n:'SINTETICOS MCO',uso:'N',on:true,items:[['1001390','CAJ06 RAYVON 4T J8000 SAE 10W-40 DE 1L'],['1001388','CAJ06 RAYVON 4T J8000 SAE 20W-50 DE 1L'],['1001373','CAJ06 RAYVON 4T J6000 SAE 15W-50 DE 1L'],['1001386','CAJ06 RAYVON 4T J6000 SAE 10W-40 DE 1L'],['1000367','CAJ12 ATTOM RAYVON 4T 15W50 API SN JASO MA2 DE 1 LT'],['1000622','CAJ12 SINTEK OIL RAYVON 4T SAE 10W40 JASO MA2 DE 1L'],['1000377','CAJ12 SINTEK OIL RAYVON 4T 15W50 API SM JASO MA2 DE 1 L'],['1000781','CAJ12 SINTEK OIL RAYVON 4T 20W50 DE 1 L'],['1001371','CAJ12 RAYVON 4T SCOOTER ST SAE 10W-40 DE 1L']]},{c:'3',n:'HCO BALDES',uso:'Y',on:true,items:[['1002001','BAL BLINDAX HD 15W40 DE 5 GL'],['1002002','CIL BLINDAX HD 15W40 DE 55 GL']]},{c:'4',n:'LIMPIEZA',uso:'N',on:true,items:[['1400026','CAJ12 BRILLANTA']]}],
  merch:[{c:'1',n:'01 PANETON X 01 BALDE',on:true,cp:1,cb:1,gal:0,cgal:'N',monto:0,cmon:'N',items:[['1000440','BAL FORZA VIS SAE 25W60 API CF-4 DE 5 GAL'],['1000404','BAL FORZA TURBO API CF-4 SAE 25W50 DE 5 GAL'],['1000452','BAL FORZA ADVANCED SAE 15W40 DE 5 DE GAL'],['1000649','BAL VOLTEK C300 SAE 5W40 API CK-4 DE 5 GAL'],['1001483','BAL FORZA DEFENDER 15W40 API CK-4 DE 5 GAL'],['1000470','BAL FORZA RAYGOLD SAE 15W40 API CK-4 DE 5 GAL'],['1000411','BAL FORZA PLUS SAE 15W40 DE 5 GAL']]},{c:'2',n:'01 PANETON X 10 GALONES',on:true,cp:10,cb:1,gal:10,cgal:'Y',monto:0,cmon:'N',items:[['1002002','CIL BLINDAX HD 15W40 DE 55 GL']]}],user:null,cia:CIAS[0],seq:107803,f:{q:'',suc:'',est:'',lin:'',tip:'',uom:'',vig:''},sort:1,lote:{step:1,sel:[]},form:null,pdf:{suc:'2',tip:'',marca:''},
  alm:[['1','ANCON'],['2','AREQUIPA'],['10','PTOMALDONADO'],['11','PUCALLPA'],['12','PUNO'],['13','TARAPOTO'],['14','TRUJILLO'],['15','IQUITOS'],['16','CAJAMARCA'],['17','JAEN'],['18','PROVCERCANAS'],['19','TACNA'],['20','HUANUCO'],['21','AYACUCHO'],['22','ROFALAB-DISTRIBUIDOR'],['23','CUENTAS CLAVE']].map(([c,n])=>({c,n,on:true})),
@@ -182,6 +182,7 @@ function newForm(){const F={tipo:'PRGEN',aplica:'art',art:'1001502',lin:'1',uoms
  esc:[{cant:1,dto:2,bon:[]},{cant:5,dto:8,bon:[]},{cant:10,dto:11,bon:[]}],
  autos:[{id:1,art:'9000001',ini:3,salto:3,dto:100}],aid:1};applyAutos(F);return F;}
 // Sincroniza las bonificaciones por saltos con cada escala. Respeta las que se ajustaron a mano (man).
+function loadMM(list,src){S.mm={src,apply:{campo:'d2',val:''},rows:list.map(p=>({sel:true,orig:JSON.parse(JSON.stringify(p)),cur:JSON.parse(JSON.stringify(p))}))};const d=list.map(p=>p.d2).sort().pop();S.mm.apply.val=d||'';}
 function applyAutos(F,force){const ids=F.autos.map(u=>u.id);F.esc.forEach((e,k)=>{e.bon=e.bon.filter(b=>!b.auto||ids.includes(b.auto)||b.man);
  F.autos.forEach(u=>{const v={art:u.art,cant:u.ini+k*u.salto,dto:u.dto,auto:u.id};const b=e.bon.find(x=>x.auto===u.id);if(!b)e.bon.push(v);else if(force||!b.man)Object.assign(b,v,{man:false});});});}
 const firstUom=F=>{if(F.aplica==='art')return ART[F.art].u[0];const k=itemsOf({aplica:'cat',art:F.lin})[0];return k?ART[k].u[0]:'UND';};
@@ -195,7 +196,7 @@ const opt=(v,l,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(l)}</
 const V={
 listado(){const f=S.f;const all=myPromos();
  let rows=all.map(p=>({...p,m:margen(p)})).filter(p=>(!f.q||(p.art+' '+tname(p)+' '+p.code).toLowerCase().includes(f.q.toLowerCase()))&&(!f.suc||p.suc===f.suc)&&(!f.est||p.est===f.est)&&(!f.lin||(p.aplica==='cat'?p.art===f.lin:(catOf(f.lin)?.items||[]).some(x=>x[0]===p.art)))&&(!f.tip||p.code.startsWith(f.tip))&&(!f.uom||p.uoms.includes(f.uom))&&(!f.vig||(p.d1<=f.vig&&f.vig<=p.d2)));
- rows.sort((a,b)=>S.sort*(a.m-b.m));const neg=rows.filter(r=>r.m<0).length;
+ rows.sort((a,b)=>S.sort*(a.m-b.m));const neg=rows.filter(r=>r.m<0).length;VIS=rows.map(r=>r.code);const ms=S.msel||(S.msel=[]);
  const sucs=[...new Set(all.map(p=>p.suc))];const uoms=[...new Set(all.flatMap(p=>p.uoms))].sort();
  return `<div class="head"><div><h1>Promociones</h1><p class="sub">Margen a la fecha: se calcula con el costo de hoy, ${fd(today())}</p></div><div class="row"><button class="btn" data-a="xls">Exportar Excel</button><a class="btn" href="#pdf">Exportar PDF</a><a class="btn pri" href="#nueva" data-a="new">+ Nueva promoción</a></div></div>
  <div class="card"><div class="row">
@@ -207,9 +208,10 @@ listado(){const f=S.f;const all=myPromos();
  <label>Estado<select id="fest"><option value="">Todos</option>${['Activa','Pendiente de envío','Inactiva'].map(a=>opt(a,a,f.est===a)).join('')}</select></label>
  <button class="btn" data-a="clr">Limpiar</button></div></div>
  <div class="tabs" role="tablist">${['',...sucs].map(c=>{const n=all.filter(p=>!c||p.suc===c).length;return `<button role="tab" class="tab ${f.suc===c?'on':''}" aria-selected="${f.suc===c}" data-a="tab" data-v="${c}">${c?esc(almName(c)):'Todas'} <span>${n}</span></button>`}).join('')}</div>
+ ${ms.length?`<div class="info" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b>${ms.length} seleccionada${ms.length>1?'s':''}</b><button class="btn pri" data-a="mfrom">Modificación masiva →</button><button class="btn lnk" data-a="mclr">Quitar selección</button></div>`:'<p class="note">Marca varias promociones (por ejemplo, busca un SKU para traer todas sus escalas) para modificarlas en masa.</p>'}
  ${neg?`<div class="alert">${neg} promoción${neg>1?'es':''} con margen negativo a la fecha en esta lista.</div>`:''}
- <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th>Code</th><th>Tipo</th><th class="sort" data-a="sort">Margen a la fecha ${S.sort>0?'↑':'↓'}</th><th>Artículo / categoría</th><th>UoM</th><th>Escala</th><th>Dto. %</th><th>Almacén</th><th>Vigencia</th>${S.cfg.pp!==false?'<th>Pronto pago</th>':''}<th>Estado</th><th>Acciones</th></tr></thead><tbody>
- ${rows.map(p=>`<tr><td>${p.code}</td><td>${tlab(p.code)[1].replace('Promoción ','')}</td><td>${mtag(p.m)}</td><td>${esc(tname(p))}</td><td>${p.uoms.join(', ')}</td><td>${p.cant}</td><td>${money(p.dto)}</td><td>${esc(almName(p.suc))}</td><td>${fd(p.d1)} – ${fd(p.d2)}</td>${S.cfg.pp!==false?`<td>${p.pp?'SI':'NO'}</td>`:''}<td>${etag(p.est)}</td><td><button class="act" data-a="ver" data-i="${p.i}">Ver</button>${p.est!=='Inactiva'?`<button class="act red" data-a="inac" data-i="${p.i}">Inactivar</button>`:`<button class="act" data-a="reac" data-i="${p.i}">Reactivar</button>`}</td></tr>`).join('')||'<tr><td colspan="12">Sin resultados</td></tr>'}
+ <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th><input type="checkbox" data-a="mall" aria-label="Seleccionar todas las visibles" ${rows.length&&rows.every(r=>ms.includes(r.code))?'checked':''}></th><th>Code</th><th>Tipo</th><th class="sort" data-a="sort">Margen a la fecha ${S.sort>0?'↑':'↓'}</th><th>Artículo / categoría</th><th>UoM</th><th>Escala</th><th>Dto. %</th><th>Almacén</th><th>Vigencia</th>${S.cfg.pp!==false?'<th>Pronto pago</th>':''}<th>Estado</th><th>Acciones</th></tr></thead><tbody>
+ ${rows.map(p=>`<tr${ms.includes(p.code)?' style="background:var(--acl)"':''}><td><input type="checkbox" data-a="msel" data-v="${p.code}" ${ms.includes(p.code)?'checked':''} aria-label="Seleccionar ${p.code}"></td><td>${p.code}</td><td>${tlab(p.code)[1].replace('Promoción ','')}</td><td>${mtag(p.m)}</td><td>${esc(tname(p))}</td><td>${p.uoms.join(', ')}</td><td>${p.cant}</td><td>${money(p.dto)}</td><td>${esc(almName(p.suc))}</td><td>${fd(p.d1)} – ${fd(p.d2)}</td>${S.cfg.pp!==false?`<td>${p.pp?'SI':'NO'}</td>`:''}<td>${etag(p.est)}</td><td><button class="act" data-a="ver" data-i="${p.i}">Ver</button>${p.est!=='Inactiva'?`<button class="act red" data-a="inac" data-i="${p.i}">Inactivar</button>`:`<button class="act" data-a="reac" data-i="${p.i}">Reactivar</button>`}</td></tr>`).join('')||'<tr><td colspan="13">Sin resultados</td></tr>'}
  </tbody></table></div></div><p class="note">Datos de ejemplo. Las promociones no se eliminan: se inactivan.</p>`;},
 nueva(){const F=S.form||(S.form=newForm());if(F.prev)return V.preview(F);const isA=F.aplica==='art';const a=ART[F.art];
  const tgt={aplica:F.aplica,art:isA?F.art:F.lin};const its=itemsOf(tgt);
@@ -307,6 +309,29 @@ config(){const G=GRUPOS();return `<div class="head"><div><h1>Configuración</h1>
  <div class="card"><h2>Funcionalidades</h2><p>Activa u oculta funciones del portal. Al ocultarlas no se pierde lo ya registrado.</p>
  <label class="chk"><input type="checkbox" id="cfgpp" ${S.cfg.pp!==false?'checked':''}> Descuento por pronto pago <span class="hint">(referencial; se muestra en Nueva promoción, vista previa, listado y PDF) · <span class="tag warn">Pendiente de definir con el área de créditos</span></span></label></div>
  <p class="note">En el portal real los grupos y sus artículos vienen del maestro de artículos de SAP.</p>`;},
+masiva(){const M=S.mm;const pp=S.cfg.pp!==false;
+ if(!M||!M.rows.length){const arts=Object.keys(ART).filter(k=>!ART[k].regalo&&S.promos.some(p=>p.cia===S.cia&&p.est==='Activa'&&p.aplica==='art'&&p.art===k));
+  return `<div class="head"><div><h1>Modificación masiva</h1><p class="sub">Trae de SAP todas las escalas ya registradas de un SKU, modifícalas y actualízalas en SAP con su mismo Code. Para crear promociones nuevas usa Nueva promoción y Envío por lote.</p></div></div>
+  ${steps(['Obtener de SAP','Modificar','Actualizar en SAP'],1)}
+  <div class="card"><h2>Obtener de SAP</h2><div class="row"><label style="flex:1 1 320px">SKU<select id="msku">${arts.map(k=>opt(k,k+' · '+ART[k].d,(S.mmsku||arts[0])===k)).join('')}</select></label>
+  <label style="width:220px">Almacén<select id="msuc"><option value="">Todos</option>${almOn().map(a=>opt(a.c,a.c+' - '+a.n,S.mmsuc===a.c)).join('')}</select></label>
+  <button class="btn pri" data-a="mget">Obtener escalas de SAP</button></div>
+  <p>También puedes marcar promociones en el listado y elegir "Modificación masiva".</p></div>`;}
+ const ch=(r,k)=>JSON.stringify(r.cur[k])!==JSON.stringify(r.orig[k]);const hl=c=>c?' style="background:var(--aml)"':'';
+ const nch=M.rows.filter(r=>['d1','d2','dto','pp','bon'].some(k=>ch(r,k))).length;const A=M.apply;
+ return `<div class="head"><div><h1>Modificación masiva</h1><p class="sub">${M.rows.length} escalas obtenidas de SAP${M.src?' · '+esc(M.src):''}. Edita en la tabla o aplica un valor a las marcadas.</p></div><div class="row"><button class="btn" data-a="mcancel">Cancelar</button><button class="btn pri" data-a="mok" ${nch?'':'disabled'}>Actualizar ${nch} en SAP</button></div></div>
+ ${steps(['Obtener de SAP','Modificar','Actualizar en SAP'],2)}
+ <div class="card"><h2>Aplicar a las marcadas</h2><div class="row"><label style="width:200px">Campo<select id="mac">${opt('d2','Válido hasta',A.campo==='d2')}${opt('d1','Válido desde',A.campo==='d1')}${opt('dto','Descuento %',A.campo==='dto')}${pp?opt('pp','Pronto pago',A.campo==='pp'):''}</select></label>
+ <label style="width:180px">Nuevo valor${A.campo==='pp'?`<select id="mav">${opt('SI','SI',A.val==='SI')}${opt('NO','NO',A.val==='NO')}</select>`:A.campo==='dto'?`<input type="number" step="0.5" id="mav" value="${esc(A.val)}">`:`<input type="date" id="mav" value="${esc(A.val)}">`}</label>
+ <button class="btn" data-a="mapply" ${M.rows.some(r=>r.sel)?'':'disabled'}>Aplicar a ${M.rows.filter(r=>r.sel).length} marcadas</button></div></div>
+ <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th><input type="checkbox" data-a="mrall" aria-label="Marcar todas" ${M.rows.every(r=>r.sel)?'checked':''}></th><th>Code</th><th>Almacén</th><th>Escala</th><th>Dto. %</th><th>Precio final (ref.)</th><th>Margen a la fecha</th><th>Válido desde</th><th>Válido hasta</th>${pp?'<th>Pronto pago</th>':''}<th>Bonificaciones (UND)</th></tr></thead><tbody>
+ ${M.rows.map((r,i)=>{const c=r.cur,m=margen(c),bad=c.d2<c.d1;return `<tr><td><input type="checkbox" data-a="mrsel" data-i="${i}" ${r.sel?'checked':''} aria-label="Marcar ${c.code}"></td><td>${c.code}</td><td>${esc(almName(c.suc))}</td><td>${c.cant}</td>
+ <td${hl(ch(r,'dto'))}><input type="number" step="0.5" data-mr="${i}" data-k="dto" value="${c.dto}" style="width:80px;min-height:36px" aria-label="Descuento ${c.code}"></td>
+ <td>${c.aplica==='art'?money(precioFinal(c.art,c)):'—'}</td><td>${mtag(m)}</td>
+ <td${hl(ch(r,'d1'))}><input type="date" data-mr="${i}" data-k="d1" value="${c.d1}" style="min-height:36px"></td><td${hl(ch(r,'d2'))}><input type="date" data-mr="${i}" data-k="d2" value="${c.d2}" style="min-height:36px">${bad?' <span class="tag err">Fechas cruzadas</span>':''}</td>
+ ${pp?`<td${hl(ch(r,'pp'))}><input type="checkbox" data-mr="${i}" data-k="pp" ${c.pp?'checked':''} aria-label="Pronto pago ${c.code}"></td>`:''}
+ <td${hl(ch(r,'bon'))}>${c.bon.map((b,j)=>`<span style="display:inline-flex;gap:6px;align-items:center;margin-right:8px"><input type="number" min="0" data-mr="${i}" data-mb="${j}" value="${b.cant}" style="width:70px;min-height:36px" aria-label="Cantidad ${esc(ART[b.art].d)}"> ${esc(ART[b.art].d)}</span>`).join('')||'—'}</td></tr>`}).join('')}
+ </tbody></table></div></div><p class="note">Las celdas en amarillo cambiaron. En el portal real las escalas se obtienen de SAP y se actualizan en el mismo documento (mismo Code); aquí es simulado.</p>`;},
 historico(){return `<div class="head"><div><h1>Histórico de cambios</h1><p class="sub">Quién creó, modificó, envió o inactivó cada promoción</p></div><a class="btn" href="#pdf">Exportar PDF</a></div>
  <div class="card" style="padding:0"><div class="scroll"><table><thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Code</th><th>Campo</th><th>Antes</th><th>Después</th></tr></thead><tbody>
  ${S.hist.map(h=>`<tr>${h.map((c,i)=>`<td>${i===2?`<span class="tag ${c==='Inactivó'?'err':c.startsWith('Env')?'warn':''}">${esc(c)}</span>`:esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;},
@@ -327,8 +352,8 @@ pdf(){const Q=S.pdf;if(!almOn().some(a=>a.c===Q.suc))Q.suc=almOn()[0]?.c||'';
  ${rows.map((r,i)=>{const p=r.p,a=ART[r.k],c=precioFinal(r.k,p)*1.18,sm=span(i,'marca'),sp=span(i,'prod');return `<tr class="${sm?'grp':''}">${sm?`<td rowspan="${sm}" class="marca"><span>${esc(a.marca)}</span></td>`:''}${sp?`<td rowspan="${sp}" class="prodc">${esc(a.prod)}</td>`:''}<td>${tlab(p.code)[2]}</td><td>${r.k}</td><td>${p.cant}</td><td>${esc(a.d)}</td><td>${(a.pl*1.18).toFixed(1)}</td><td>+ ${p.dto.toFixed(1)}% DESC${p.bon.map(b=>` + ${b.cant} ${esc(ART[b.art].d)}`).join('')}</td><td><b>${c.toFixed(1)}</b></td><td><b>${(c*1.05).toFixed(1)}</b></td>${S.cfg.pp!==false?`<td><b>${p.pp?'SI':'NO'}</b></td>`:''}</tr>`}).join('')||'<tr><td colspan="11">Sin promociones activas para estos filtros</td></tr>'}
  </tbody></table></div><p class="note" style="margin-top:12px">Marca y producto vienen del maestro de artículos de SAP. Crédito = contado × 1.05.${S.cfg.pp!==false?' Pronto pago es referencial: orienta al vendedor y aplica a órdenes al crédito.':''} Datos de ejemplo.</p></div>`;}
 };
-const NAV=[['listado','Promociones'],['nueva','Nueva promoción'],['lote','Envío por lote'],['historico','Histórico'],['pdf','PDF vendedores']];
-const CR={listado:'Promociones  /  Listado',nueva:'Promociones  /  Nueva promoción',lote:'Envío por lote',historico:'Histórico',pdf:'Exportar  /  PDF vendedores',almacenes:'Mantenimiento  /  Almacenes promocionales',grupos:'Mantenimiento  /  Categorías de promoción',config:'Mantenimiento  /  Configuración'};
+const NAV=[['listado','Promociones'],['nueva','Nueva promoción'],['lote','Envío por lote'],['masiva','Modificación masiva'],['historico','Histórico'],['pdf','PDF vendedores']];
+const CR={listado:'Promociones  /  Listado',nueva:'Promociones  /  Nueva promoción',lote:'Envío por lote',historico:'Histórico',masiva:'Modificación masiva',pdf:'Exportar  /  PDF vendedores',almacenes:'Mantenimiento  /  Almacenes promocionales',grupos:'Mantenimiento  /  Categorías de promoción',config:'Mantenimiento  /  Configuración'};
 function loginView(){return `<div class="login"><div class="art"><div><b style="font-size:18px">Promociones SAP</b></div><div><h1>Crea, valida y envía tus promociones a SAP desde un solo lugar.</h1><p>Portal de marketing para promociones de SAP Business One, con margen a la fecha y envío por lote.</p></div>
  <div class="bars"><div>PRGEN0107780 · ATTOM S420 0W-20 <b>8.3%</b></div><div>PRESP0107790 · Categoría HCO BALDES <b>17.5%</b></div><div>PRGEN0107802 · BRILLANTA <b style="color:#ffd0d3">-1.3%</b></div></div></div>
  <form id="login"><div><h1 style="font-size:30px">Iniciar sesión</h1><p class="sub">Elige el país (compañía) con el que vas a trabajar</p></div>
@@ -348,6 +373,20 @@ document.addEventListener('submit',ev=>{if(ev.target.id!=='login')return;ev.prev
 const hist=(acc,code,campo,a,b)=>S.hist.unshift([now(),S.user,acc,code,campo,a,b]);
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,i=+t.dataset.i,F=S.form;
  if(a==='logout'){S.user=null;render();}
+ else if(a==='msel'){const v=t.dataset.v;S.msel=t.checked?[...(S.msel||[]),v]:(S.msel||[]).filter(x=>x!==v);render();}
+ else if(a==='mall'){S.msel=t.checked?[...new Set([...(S.msel||[]),...VIS])]:(S.msel||[]).filter(x=>!VIS.includes(x));render();}
+ else if(a==='mclr'){S.msel=[];render();}
+ else if(a==='mget'){const k=$('#msku')?.value,su=$('#msuc')?.value;S.mmsku=k;S.mmsuc=su;loadMM(S.promos.filter(p=>p.cia===S.cia&&p.est==='Activa'&&p.aplica==='art'&&p.art===k&&(!su||p.suc===su)),'SKU '+k);if(!S.mm.rows.length)toast('No hay escalas activas para ese SKU.');render();}
+ else if(a==='mfrom'){loadMM(S.promos.filter(p=>p.cia===S.cia&&(S.msel||[]).includes(p.code)),'selección del listado');S.msel=[];location.hash='masiva';}
+ else if(a==='mcancel'){S.mm=null;render();}
+ else if(a==='mrsel'){S.mm.rows[i].sel=t.checked;render();}
+ else if(a==='mrall'){S.mm.rows.forEach(r=>r.sel=t.checked);render();}
+ else if(a==='mapply'){const A=S.mm.apply;let v=A.campo==='pp'?A.val==='SI':A.campo==='dto'?parseFloat(A.val):A.val;if(A.campo!=='pp'&&(v===''||v==null||Number.isNaN(v))){toast('Escribe el nuevo valor.');return;}
+  let n=0;S.mm.rows.forEach(r=>{if(r.sel){r.cur[A.campo]=v;n++;}});toast('Aplicado a '+n+' escalas. Revisa y actualiza en SAP.');render();}
+ else if(a==='mok'){const rows=S.mm.rows;if(rows.some(r=>r.cur.d2<r.cur.d1)){toast('Hay escalas con fechas cruzadas.');return;}
+  const lab={d1:'Válido desde',d2:'Válido hasta',dto:'Descuento',pp:'Pronto pago',bon:'Bonificación'};const sh=(k,v)=>k==='pp'?(v?'SI':'NO'):k==='d1'||k==='d2'?fd(v):k==='bon'?v.map(b=>b.cant+' '+ART[b.art].d).join(' + ')||'—':money(v);let n=0;
+  rows.forEach(r=>{const p=S.promos.find(x=>x.code===r.cur.code&&x.cia===S.cia);let c=false;['d1','d2','dto','pp','bon'].forEach(k=>{if(JSON.stringify(r.cur[k])!==JSON.stringify(r.orig[k])){hist('Modificó en SAP',p.code,lab[k],sh(k,r.orig[k]),sh(k,r.cur[k]));p[k]=JSON.parse(JSON.stringify(r.cur[k]));c=true;}});if(c)n++;});
+  S.mm=null;toast(n+' promociones actualizadas en SAP con su mismo Code');location.hash='historico';}
  else if(a==='sort'){S.sort*=-1;render();}
  else if(a==='tab'){S.f.suc=t.dataset.v;render();}
  else if(a==='clr'){S.f={q:'',suc:'',est:'',lin:'',tip:'',uom:'',vig:''};render();}
@@ -391,6 +430,7 @@ function refocus(sel,pos,raw){const n=document.querySelector(sel);if(n){n.focus(
 document.addEventListener('input',ev=>{const t=ev.target,F=S.form;
  if(t.id==='fq'){S.f.q=t.value;const p=t.selectionStart;render();refocus('#fq',p);return;}
  if(t.dataset.g!==undefined&&t.tagName==='INPUT'){const g=S[S.gtab][S.gsel],k=t.dataset.g;g[k]=k==='n'?t.value.toUpperCase():(parseFloat(t.value)||0);return;}
+ if(t.dataset.mr!==undefined&&t.type==='number'&&S.mm){const r=S.mm.rows[+t.dataset.mr],v=parseFloat(t.value)||0;let sel;if(t.dataset.mb!==undefined){r.cur.bon[+t.dataset.mb].cant=v;sel=`[data-mr="${t.dataset.mr}"][data-mb="${t.dataset.mb}"]`;}else{r.cur[t.dataset.k]=v;sel=`[data-mr="${t.dataset.mr}"][data-k="${t.dataset.k}"]`;}render();refocus(sel,null,t.value);return;}
  if(t.dataset.alm!==undefined){S.alm[+t.dataset.alm].n=t.value.toUpperCase();return;}
  if(t.dataset.e!==undefined&&t.tagName==='INPUT'&&F){const e=F.esc[+t.dataset.e],k=t.dataset.k,v=parseFloat(t.value)||0;
   let sel;if(t.dataset.b!==undefined){e.bon[+t.dataset.b][k]=v;e.bon[+t.dataset.b].man=true;sel=`[data-e="${t.dataset.e}"][data-b="${t.dataset.b}"][data-k="${k}"]`;}else{e[k]=v;sel=`[data-e="${t.dataset.e}"][data-k="${k}"]:not([data-b])`;}
@@ -403,7 +443,11 @@ document.addEventListener('change',ev=>{const t=ev.target,F=S.form;
  else if(t.tagName==='INPUT'&&t.dataset.g!==undefined){render();}
  else if(t.id==='cfgpp'){S.cfg.pp=t.checked;toast('Descuento por pronto pago '+(t.checked?'visible':'oculto'));render();}
  else if(t.dataset.cfg!==undefined){const g=t.dataset.cfg;S.cfg.excl=t.checked?[...S.cfg.excl,g]:S.cfg.excl.filter(x=>x!==g);toast(g+(t.checked?' no se considerará':' sí se considerará')+' en el precio referencial');render();}
- else if(t.id==='tcia'){S.cia=t.value;S.f.suc='';S.lote={step:1,sel:[]};toast('País: '+S.cia);render();}
+ else if(t.id==='msku'){S.mmsku=t.value;}else if(t.id==='msuc'){S.mmsuc=t.value;}
+ else if(t.id==='mac'){S.mm.apply={campo:t.value,val:t.value==='pp'?'SI':t.value==='dto'?'':S.mm.apply.val};render();}
+ else if(t.id==='mav'){S.mm.apply.val=t.value;render();}
+ else if(t.dataset.mr!==undefined&&S.mm&&(t.type==='date'||t.type==='checkbox')){const r=S.mm.rows[+t.dataset.mr];r.cur[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;render();}
+ else if(t.id==='tcia'){S.msel=[];S.cia=t.value;S.f.suc='';S.lote={step:1,sel:[]};toast('País: '+S.cia);render();}
  else if(t.id==='pdfs'){S.pdf.suc=t.value;render();}else if(t.id==='pdft'){S.pdf.tip=t.value;render();}else if(t.id==='pdfm'){S.pdf.marca=t.value;render();}
  else if(t.id==='ntipo'){F.tipo=t.value;render();}
  else if(t.id==='nart'){F.art=t.value;F.uoms=[firstUom(F)];render();}
@@ -416,7 +460,7 @@ document.addEventListener('change',ev=>{const t=ev.target,F=S.form;
  else if(t.tagName==='SELECT'&&t.dataset.b!==undefined&&F){const b=F.esc[+t.dataset.e].bon[+t.dataset.b];b.art=t.value;b.man=true;render();}
 });
 addEventListener('hashchange',render);
-function start(d){if(d&&d.v===14)S=d;else seed();S.cat.forEach(c=>c.items.forEach(([k,n])=>ensureArt(k,n)));render();}
+function start(d){if(d&&d.v===16)S=d;else seed();S.cat.forEach(c=>c.items.forEach(([k,n])=>ensureArt(k,n)));render();}
 H?.ready?H.ready(start):start(H?.data??{});
 }
 </script>
