@@ -364,14 +364,14 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(
  else if(a==='gnew'){const L=S[S.gtab];const c=String(Math.max(0,...L.map(x=>+x.c||0))+1);L.push(S.gtab==='cat'?{c,n:'NUEVA CATEGORÍA',uso:'N',on:true,items:[]}:{c,n:'NUEVA REGLA DE MERCH',on:true,cp:1,cb:1,gal:0,cgal:'N',monto:0,cmon:'N',items:[]});S.gsel=L.length-1;render();toast('Grupo '+c+' creado. Edita su nombre abajo.');}
  else if(a==='almtog'){const x=S.alm[i];x.on=!x.on;if(!x.on&&S.form)S.form.alm=S.form.alm.filter(c=>c!==x.c);toast(`${x.c} - ${x.n} ${x.on?'activado':'inactivado'}`);render();}
 });
-function refocus(sel,pos){const n=document.querySelector(sel);if(n){n.focus();try{if(pos!=null)n.setSelectionRange(pos,pos)}catch(x){}}}
+function refocus(sel,pos,raw){const n=document.querySelector(sel);if(n){n.focus();if(raw!=null){n.value="";n.value=raw;}try{if(pos!=null)n.setSelectionRange(pos,pos)}catch(x){}}}
 document.addEventListener('input',ev=>{const t=ev.target,F=S.form;
  if(t.id==='fq'){S.f.q=t.value;const p=t.selectionStart;render();refocus('#fq',p);return;}
  if(t.dataset.g!==undefined&&t.tagName==='INPUT'){const g=S[S.gtab][S.gsel],k=t.dataset.g;g[k]=k==='n'?t.value.toUpperCase():(parseFloat(t.value)||0);return;}
  if(t.dataset.alm!==undefined){S.alm[+t.dataset.alm].n=t.value.toUpperCase();return;}
  if(t.dataset.e!==undefined&&t.tagName==='INPUT'&&F){const e=F.esc[+t.dataset.e],k=t.dataset.k,v=parseFloat(t.value)||0;
   let sel;if(t.dataset.b!==undefined){e.bon[+t.dataset.b][k]=v;e.bon[+t.dataset.b].man=true;sel=`[data-e="${t.dataset.e}"][data-b="${t.dataset.b}"][data-k="${k}"]`;}else{e[k]=v;sel=`[data-e="${t.dataset.e}"][data-k="${k}"]:not([data-b])`;}
-  render();refocus(sel,null);}
+  render();refocus(sel,null,t.value);}
 });
 document.addEventListener('change',ev=>{const t=ev.target,F=S.form;
  const m={fest:'est',flin:'lin',ftip:'tip',fuom:'uom',fvig:'vig'};
