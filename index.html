@@ -123,7 +123,9 @@ const ART={
  '1003001':{d:'CAJ12 MOTO 4T 20W50 DE 1L',lin:'MCO',marca:'MOTO 4T',prod:'MOTO 4T 20W50',u:['CAJ12','UND'],pl:150.00,co:118.00},
  '1400026':{d:'CAJ12 BRILLANTA',lin:'LIMPIEZA',marca:'BRILLANTA',prod:'BRILLANTA CAJ12',u:['CAJ12','UND'],pl:45.90,co:38.10},
  '1400028':{d:'FRA BRILLANTA',lin:'LIMPIEZA',marca:'BRILLANTA',prod:'BRILLANTA FRA',u:['FRA'],pl:6.20,co:4.80,regalo:1},
- '9000001':{d:'PANETON VISTONY 700 GRS',lin:'MERCH',marca:'MERCH',prod:'MERCHANDISING',u:['UND'],pl:25.00,co:18.00,regalo:1}};
+ '9000001':{d:'PANETON VISTONY 700 GRS',lin:'MERCH',marca:'MERCH',prod:'MERCHANDISING',u:['UND'],pl:25.00,co:18.00,regalo:1},
+ '9000002':{d:'PAQUETE DE PAÑUELOS VISTONY',lin:'MERCH',marca:'MERCH',prod:'MERCHANDISING',u:['UND'],pl:3.00,co:1.80,regalo:1},
+ '9000003':{d:'AFICHE PROMOCIONAL VISTONY',lin:'MERCH',marca:'MERCH',prod:'MERCHANDISING',u:['UND'],pl:2.00,co:1.20,regalo:1}};
 const SHOW_MERCH=false; // Reglas de merch: fuera por ahora (MIJAEL 28/12). Poner true para mostrar la pestaña.
 const MARCAS=['ATTOM','SINTEK','RAYVON','FORZA','VOLTEK','BLINDAX','BRILLANTA'];
 function ensureArt(code,name){if(ART[code])return;let h=0;for(const ch of code)h=(h*31+ch.charCodeAt(0))%1000;const pl=100+h%100;
@@ -134,10 +136,11 @@ const CIAS=['Perú','Bolivia','Chile','Colombia','Ecuador'];
 const tlab=c=>(TIPOS.find(t=>c.startsWith(t[0]))||TIPOS[0]);
 const itemsOf=p=>p.aplica==='cat'?(catOf(p.art)?.items||[]).map(x=>x[0]).filter(k=>ART[k]&&!ART[k].regalo):[p.art];
 const tname=p=>p.aplica==='cat'?'Categoría '+(catOf(p.art)?.n||p.art):ART[p.art].d;
+// Merchandising = artículos del grupo MERCH en SAP (panetón, pañuelos, afiches...).
 // Unidades (UND) que trae la UoM base del artículo: CAJ04 = 4, CAJ12 = 12; BAL, CIL, FRA, UND = 1.
 const nU=k=>{const m=/(\d+)/.exec(ART[k].u[0]);return m?+m[1]:1;};
 const isMerch=k=>ART[k].lin==='MERCH';
-const glab=k=>k+' · '+ART[k].d+(isMerch(k)?' (merch)':'');
+const glab=k=>k+' · '+ART[k].d+(isMerch(k)?' (grupo MERCH)':'');
 function margenItem(k,e){const a=ART[k];let venta=e.cant*a.pl*(1-e.dto/100),costo=e.cant*a.co;
  (e.bon||[]).forEach(b=>{const g=ART[b.art];if(!g)return;const q=b.cant/nU(b.art);venta+=q*g.pl*(1-b.dto/100);costo+=q*g.co;});return venta?(venta-costo)/venta:0;}
 // Precio final (ref.) por UoM base, sin IGV. El merchandising nunca lo afecta.
